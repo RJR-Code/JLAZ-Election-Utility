@@ -9,6 +9,26 @@ partial class MainForm
     private TabControl mainTabControl;
     private TabPage generateIdsTab;
     private TabPage validateVotesTab;
+    private TableLayoutPanel generateIdsLayout;
+    private GroupBox voterIdSettingsGroup;
+    private GroupBox generatedIdsGroup;
+    private TableLayoutPanel voterIdSettingsLayout;
+    private NumericUpDown idCountInput;
+    private NumericUpDown idLengthInput;
+    private TextBox allowedLettersInput;
+    private TextBox allowedNumbersInput;
+    private ComboBox positionalRuleCountInput;
+    private FlowLayoutPanel rule1Panel;
+    private FlowLayoutPanel rule2Panel;
+    private NumericUpDown rule1PositionInput;
+    private NumericUpDown rule2PositionInput;
+    private TextBox rule1CharacterInput;
+    private TextBox rule2CharacterInput;
+    private Label ruleExplanationLabel;
+    private Button generateIdsButton;
+    private ListBox generatedIdsList;
+    private Label generatedIdsCountLabel;
+    private Button exportIdsButton;
 
 
     /// <summary>
@@ -38,13 +58,263 @@ partial class MainForm
         validateVotesTab = new TabPage();
         generateIdsTab.Text = "Generate Voter IDs";
         validateVotesTab.Text = "Validate Votes";
+        generateIdsLayout = new TableLayoutPanel();
+        voterIdSettingsGroup = new GroupBox();
+        generatedIdsGroup = new GroupBox();
+
+        generateIdsLayout.Dock = DockStyle.Fill;
+        generateIdsLayout.ColumnCount = 2;
+        generateIdsLayout.RowCount = 1;
+        generateIdsLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+        generateIdsLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+
+        voterIdSettingsGroup.Text = "Voter ID Settings";
+        voterIdSettingsGroup.Dock = DockStyle.Fill;
+
+        voterIdSettingsLayout = new TableLayoutPanel();
+        voterIdSettingsLayout.Dock = DockStyle.Top;
+        voterIdSettingsLayout.AutoSize = true;
+        voterIdSettingsLayout.Padding = new Padding(8);
+        voterIdSettingsLayout.ColumnCount = 2;
+        // Number of rows in the layout. Marking this because it has changed some over time.
+        voterIdSettingsLayout.RowCount = 12;
+        voterIdSettingsLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 60));
+        voterIdSettingsLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 40));
+
+        Label idCountLabel = new Label();
+        idCountLabel.Text = "Number of IDs:";
+        idCountLabel.AutoSize = true;
+        idCountLabel.Anchor = AnchorStyles.Left;
+
+        // Number of IDs input control
+        idCountInput = new NumericUpDown();
+        idCountInput.Minimum = 1;
+        idCountInput.Maximum = 10000;
+        idCountInput.Value = 60;
+        idCountInput.Width = 75;
+
+        Label idLengthLabel = new Label();
+        idLengthLabel.Text = "ID length:";
+        idLengthLabel.AutoSize = true;
+        idLengthLabel.Anchor = AnchorStyles.Left;
+
+        // ID length input control
+        idLengthInput = new NumericUpDown();
+        idLengthInput.Minimum = 3;
+        idLengthInput.Maximum = 64;
+        idLengthInput.Value = 16;
+        idLengthInput.Width = 75;
+
+        voterIdSettingsLayout.Controls.Add(idCountLabel, 0, 0);
+        voterIdSettingsLayout.Controls.Add(idCountInput, 1, 0);
+        voterIdSettingsLayout.Controls.Add(idLengthLabel, 0, 1);
+        voterIdSettingsLayout.Controls.Add(idLengthInput, 1, 1);
+
+        Label allowedLettersLabel = new Label();
+        allowedLettersLabel.Text = "Allowed letters:";
+        allowedLettersLabel.AutoSize = true;
+
+        // Allowed letters input control
+        allowedLettersInput = new TextBox();
+        allowedLettersInput.Text = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        allowedLettersInput.CharacterCasing = CharacterCasing.Upper;
+        allowedLettersInput.Dock = DockStyle.Fill;
+
+
+        Label allowedNumbersLabel = new Label();
+        allowedNumbersLabel.Text = "Allowed numbers:";
+        allowedNumbersLabel.AutoSize = true;
+
+        // Allowed numbers input control
+        allowedNumbersInput = new TextBox();
+        allowedNumbersInput.Text = "0123456789";
+        allowedNumbersInput.Dock = DockStyle.Fill;
+
+        voterIdSettingsLayout.Controls.Add(allowedLettersLabel, 0, 2);
+        voterIdSettingsLayout.SetColumnSpan(allowedLettersLabel, 2);
+
+        voterIdSettingsLayout.Controls.Add(allowedLettersInput, 0, 3);
+        voterIdSettingsLayout.SetColumnSpan(allowedLettersInput, 2);
+
+        voterIdSettingsLayout.Controls.Add(allowedNumbersLabel, 0, 4);
+        voterIdSettingsLayout.SetColumnSpan(allowedNumbersLabel, 2);
+
+        voterIdSettingsLayout.Controls.Add(allowedNumbersInput, 0, 5);
+        voterIdSettingsLayout.SetColumnSpan(allowedNumbersInput, 2);
+
+        // Positional rules
+        Label positionalRulesLabel = new Label();
+        positionalRulesLabel.Text = "Positional rules:";
+        positionalRulesLabel.AutoSize = true;
+
+        // Positional rules dropdown
+        positionalRuleCountInput = new ComboBox();
+        positionalRuleCountInput.DropDownStyle = ComboBoxStyle.DropDownList;
+        positionalRuleCountInput.Items.AddRange(
+            new string[] { "None", "One rule", "Two rules" });
+        positionalRuleCountInput.SelectedIndex = 0;
+        positionalRuleCountInput.Dock = DockStyle.Fill;
+
+
+        voterIdSettingsLayout.Controls.Add(positionalRulesLabel, 0, 6);
+        voterIdSettingsLayout.SetColumnSpan(positionalRulesLabel, 2);
+
+        voterIdSettingsLayout.Controls.Add(positionalRuleCountInput, 0, 7);
+        voterIdSettingsLayout.SetColumnSpan(positionalRuleCountInput, 2);
+
+        // Rule 1 layout
+        rule1Panel = new FlowLayoutPanel();
+        rule1Panel.AutoSize = true;
+        rule1Panel.Dock = DockStyle.Fill;
+        rule1Panel.WrapContents = true;
+
+        // Rule 1 position input
+        rule1PositionInput = new NumericUpDown();
+        rule1PositionInput.Minimum = 1;
+        rule1PositionInput.Maximum = idLengthInput.Value;
+        rule1PositionInput.Value = 1;
+        rule1PositionInput.Width = 50;
+
+        // Rule 1 character
+        rule1CharacterInput = new TextBox();
+        rule1CharacterInput.MaxLength = 1;
+        rule1CharacterInput.CharacterCasing = CharacterCasing.Upper;
+        rule1CharacterInput.Width = 35;
+
+        rule1Panel.Controls.Add(new Label()
+        {
+            Text = "Rule 1: Position",
+            AutoSize = true
+        });
+        rule1Panel.Controls.Add(rule1PositionInput);
+        rule1Panel.Controls.Add(new Label()
+        {
+            Text = "is",
+            AutoSize = true
+        });
+        rule1Panel.Controls.Add(rule1CharacterInput);
+
+        // Rule 2 layout
+        rule2Panel = new FlowLayoutPanel();
+        rule2Panel.AutoSize = true;
+        rule2Panel.Dock = DockStyle.Fill;
+        rule2Panel.WrapContents = true;
+
+        // Rule 2 position input
+        rule2PositionInput = new NumericUpDown();
+        rule2PositionInput.Minimum = 1;
+        rule2PositionInput.Maximum = idLengthInput.Value;
+        rule2PositionInput.Value = 2;
+        rule2PositionInput.Width = 50;
+
+        // Rule 2 character input
+        rule2CharacterInput = new TextBox();
+        rule2CharacterInput.MaxLength = 1;
+        rule2CharacterInput.CharacterCasing = CharacterCasing.Upper;
+        rule2CharacterInput.Width = 35;
+
+        rule2Panel.Controls.Add(new Label()
+        {
+            Text = "Rule 2: Position",
+            AutoSize = true
+        });
+        rule2Panel.Controls.Add(rule2PositionInput);
+        rule2Panel.Controls.Add(new Label()
+        {
+            Text = "is",
+            AutoSize = true
+        });
+        rule2Panel.Controls.Add(rule2CharacterInput);
+
+        // Add both rule panels to the settings layout
+        voterIdSettingsLayout.Controls.Add(rule1Panel, 0, 8);
+        voterIdSettingsLayout.SetColumnSpan(rule1Panel, 2);
+
+        voterIdSettingsLayout.Controls.Add(rule2Panel, 0, 9);
+        voterIdSettingsLayout.SetColumnSpan(rule2Panel, 2);
+
+        // Plain-English explanation of positional rules
+        ruleExplanationLabel = new Label();
+        ruleExplanationLabel.AutoSize = true;
+        ruleExplanationLabel.MaximumSize = new Size(240, 0);
+        ruleExplanationLabel.Margin = new Padding(3, 10, 3, 3);
+
+        voterIdSettingsLayout.Controls.Add(ruleExplanationLabel, 0, 10);
+        voterIdSettingsLayout.SetColumnSpan(ruleExplanationLabel, 2);
+
+        // Generate voter IDs button
+        generateIdsButton = new Button();
+        generateIdsButton.Text = "Generate Voter IDs";
+        generateIdsButton.Dock = DockStyle.Fill;
+        generateIdsButton.Height = 35;
+        generateIdsButton.Margin = new Padding(3, 10, 3, 3);
+
+        voterIdSettingsLayout.Controls.Add(generateIdsButton, 0, 11);
+        voterIdSettingsLayout.SetColumnSpan(generateIdsButton, 2);
+
+        voterIdSettingsGroup.Controls.Add(voterIdSettingsLayout);
+
+        // Scrollable container for voter ID settings
+        Panel voterIdScrollPanel = new Panel();
+        voterIdScrollPanel.Dock = DockStyle.Fill;
+        voterIdScrollPanel.AutoScroll = true;
+
+        // Add the settings layout to the scrollable panel
+        voterIdScrollPanel.Controls.Add(voterIdSettingsLayout);
+        voterIdSettingsGroup.Controls.Add(voterIdScrollPanel);
+
+        generatedIdsGroup.Text = "Generated Voter IDs";
+        generatedIdsGroup.Dock = DockStyle.Fill;
+
+        // Layout for generated voter IDs
+        TableLayoutPanel generatedIdsLayout = new TableLayoutPanel();
+        generatedIdsLayout.Dock = DockStyle.Fill;
+        generatedIdsLayout.Padding = new Padding(8);
+        generatedIdsLayout.ColumnCount = 1;
+        generatedIdsLayout.RowCount = 3;
+
+        generatedIdsLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        generatedIdsLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        generatedIdsLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+
+        // Generated voter ID list
+        generatedIdsList = new ListBox();
+        generatedIdsList.Dock = DockStyle.Fill;
+        generatedIdsList.Font = new Font("Consolas", 10);
+        generatedIdsList.HorizontalScrollbar = true;
+        generatedIdsList.IntegralHeight = false;
+
+        // Generated ID count
+        generatedIdsCountLabel = new Label();
+        generatedIdsCountLabel.Text = "0 IDs generated";
+        generatedIdsCountLabel.AutoSize = true;
+
+        // Export CSV button
+        exportIdsButton = new Button();
+        exportIdsButton.Text = "Export CSV";
+        exportIdsButton.Dock = DockStyle.Fill;
+        exportIdsButton.Height = 35;
+        exportIdsButton.Enabled = false;
+
+        // Add controls to the results layout
+        generatedIdsLayout.Controls.Add(generatedIdsList, 0, 0);
+        generatedIdsLayout.Controls.Add(generatedIdsCountLabel, 0, 1);
+        generatedIdsLayout.Controls.Add(exportIdsButton, 0, 2);
+
+        generatedIdsGroup.Controls.Add(generatedIdsLayout);
+
+        generateIdsLayout.Controls.Add(voterIdSettingsGroup, 0, 0);
+        generateIdsLayout.Controls.Add(generatedIdsGroup, 1, 0);
+
+        generateIdsTab.Controls.Add(generateIdsLayout);
+
         mainTabControl.Dock = DockStyle.Fill;
         mainTabControl.TabPages.Add(generateIdsTab);
         mainTabControl.TabPages.Add(validateVotesTab);
         Controls.Add(mainTabControl);
         AutoScaleMode = AutoScaleMode.Font;
-        ClientSize = new Size(800, 450);
-        MinimumSize = new Size(640, 360);
+        ClientSize = new Size(800, 600);
+        MinimumSize = new Size(640, 480);
         StartPosition = FormStartPosition.CenterScreen;
         Text = "JLAZ Election Utility";
     }
