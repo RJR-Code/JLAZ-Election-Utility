@@ -11,14 +11,14 @@ Generate unique voter IDs using cryptographically secure randomness. The user ca
 | Setting | Default |
 |---|---|
 | Number of IDs | 60 |
-| ID length | 16 characters |
+| ID length (min 3, max 64) | 16 characters |
 | Permitted uppercase letters | A–Z |
-| Available digits | 0–9 (always available) |
+| Permitted digits | 0–9 |
 | Optional positional requirements (zero, one, or two) | None |
 
-When two positional requirements are enabled, at least one must be satisfied. Both may be satisfied.
+When two positional requirements are enabled, at least one must be satisfied. Both may be satisfied. Both requirements may reference the same character position.
 
-IDs must be unique within the generated set. Reject invalid configurations before generating IDs.
+IDs must be unique within the generated set. Reject invalid configurations before generating IDs, including configurations that cannot produce the requested number of unique IDs.
 
 ## Ballot Validation
 
