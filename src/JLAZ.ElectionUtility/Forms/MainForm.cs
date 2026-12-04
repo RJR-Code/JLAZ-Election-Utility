@@ -1,5 +1,7 @@
 using JLAZ.ElectionUtility.Services;
 using JLAZ.ElectionUtility.Models;
+using System.IO;
+using System.Linq;
 
 namespace JLAZ.ElectionUtility.Forms;
 
@@ -13,6 +15,7 @@ public partial class MainForm : Form
         positionalRuleCountInput.SelectedIndexChanged += UpdateRuleVisibility;
         idLengthInput.ValueChanged += UpdateRulePositionLimits;
         generateIdsButton.Click += GenerateIdsButton_Click;
+        exportIdsButton.Click += ExportIdsButton_Click;
 
         // Update the explanation when rule inputs change
         positionalRuleCountInput.SelectedIndexChanged += UpdateRuleExplanation;
@@ -110,6 +113,9 @@ public partial class MainForm : Form
 
             generatedIdsCountLabel.Text =
                 $"{generatedIds.Count:N0} IDs generated";
+
+            // Enable exporting after successful generation
+            exportIdsButton.Enabled = true;
         }
         catch (ArgumentException ex)
         {
@@ -120,6 +126,81 @@ public partial class MainForm : Form
                 "Invalid Settings",
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Warning);
+        }
+    }
+
+    // Export the currently displayed voter IDs
+    private void ExportIdsButton_Click(object? sender, EventArgs e)
+    {
+        List<string> voterIds = generatedIdsList.Items.Cast<string>().ToList();
+
+        // Configure the Save As dialog
+        using SaveFileDialog saveFileDialog = new SaveFileDialog();
+        saveFileDialog.Title = "Export Voter IDs";
+        saveFileDialog.Filter = "CSV files (*.csv)|*.csv";
+        saveFileDialog.FileName = "voter_ids.csv";
+        saveFileDialog.DefaultExt = "csv";
+        saveFileDialog.AddExtension = true;
+        saveFileDialog.OverwritePrompt = false;
+
+        // Stop if the user cancels
+        if (saveFileDialog.ShowDialog(this) != DialogResult.OK)
+        {
+            return;
+        }
+
+        // Check whether the selected file already exists
+        bool overwriteExisting = File.Exists(saveFileDialog.FileName);
+
+        // Require confirmation before overwriting
+        if (overwriteExisting)
+        {
+            DialogResult confirmation = MessageBox.Show(
+                this,
+                "This file already exists. Do you want to replace it?",
+                "Confirm Overwrite",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Warning,
+                MessageBoxDefaultButton.Button2);
+
+            if (confirmation != DialogResult.Yes)
+            {
+                return;
+            }
+        }
+
+        try
+        {
+            // Export the voter IDs
+            VoterIdExporter.ExportCsv(
+                saveFileDialog.FileName,
+                voterIds,
+                overwriteExisting);
+
+            MessageBox.Show(
+                this,
+                "Voter IDs exported successfully.",
+                "Export Complete",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
+        }
+        catch (IOException ex)
+        {
+            MessageBox.Show(
+                this,
+                ex.Message,
+                "File Error",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            MessageBox.Show(
+                this,
+                ex.Message,
+                "Access Denied",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
         }
     }
 }
