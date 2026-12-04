@@ -6,7 +6,6 @@ public partial class MainForm : Form
     {
         InitializeComponent();
 
-        //testing form title
-        this.Text = "JLAZ Election Utility";
+
     }
 }
