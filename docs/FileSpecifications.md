@@ -1,38 +1,80 @@
-
 # JLAZ Election Utility
+## File Specifications
 
-A standalone Windows desktop application for administering Justice League Arizona (JLAZ) elections. It generates secure voter IDs, validates ballots, detects duplicate submissions, and produces election results and reports.
+**Version:** 0.1.0  
+**Last Updated:** December 5, 2026
 
-Built with C#, .NET 10, and Windows Forms. The application is designed to operate offline.
+## 1. General File Handling
 
-## Development
+- CSV files will use UTF-8 encoding and include column headers.
+- Quoted values containing commas will be supported.
+- Completely blank rows will be ignored.
+- Original imported files will remain unchanged.
+- Existing files will not be overwritten without confirmation.
 
-From the repository root, build and run the application using the .NET 10 SDK:
+## 2. Official Voter ID File
 
-```powershell
-dotnet build
-dotnet run --project src/JLAZ.ElectionUtility
+**Suggested filename:** `voter_ids.csv`
+
+The file contains one authorized voter ID per row.
+
+Example:
+
+```csv
+code
+A7M9KL2P4RST8X6Q
+B3M6QR8T2LKP5Z9H
+C8D4HJ7L2RST9N5Q
 ```
 
-## Documentation
+Ballot authorization is determined by the contents of this file, independently of the current voter ID generation settings.
 
-- [Software Requirements](docs/Requirements.md)
-- [Application Architecture](docs/Architecture.md)
-- [File Specifications](docs/FileSpecifications.md)
+## 3. Election Submissions File
 
-## Development Roadmap
+The election submissions file is a CSV containing ballot submissions.
 
-- [x] Project initialization and repository setup
-- [x] Requirements, architecture, and file specifications
-- [ ] Windows Forms interface
-- [ ] Voter ID generation
-- [ ] CSV import and export
-- [ ] Ballot validation and column mapping
-- [ ] Election results and reporting
-- [ ] Application settings
-- [ ] Testing
-- [ ] Executable packaging and distribution
+Example:
 
-## Privacy and Security
+```csv
+Timestamp,Voter ID:,To cast
+12/2/2026 10:15:00,A7M9KL2P4RST8X6Q,Candidate A
+12/2/2026 10:16:00,B3M6QR8T2LKP5Z9H,Candidate B
+```
 
-Never commit actual voter IDs, membership records, ballots, or election results to this repository. Use fictional election data for development and testing.
+The application will read the column headers and allow the user to identify the columns containing:
+
+- Submission timestamp.
+- Voter ID.
+- Election selection.
+
+Recognizable column headers will be automatically selected when possible.
+
+A data preview will allow the user to verify the column assignments before validation.
+
+Each required field must be assigned to a different column. Additional columns will be ignored.
+
+Validation cannot proceed without the required column assignments.
+
+## 4. Detailed Election Audit
+
+**Suggested filename:** `election_audit.csv`
+
+The audit will contain all nonblank ballot submissions and their validation results.
+
+Columns:
+
+```csv
+Timestamp,Voter ID,Selection,Status,Reason
+```
+
+The audit is intended for election administrators and will contain the information necessary to investigate flagged submissions.
+
+## 5. Membership Election Summary
+
+**Suggested filename:** `election_summary.txt`
+
+A human-readable report containing election statistics, candidate totals, percentages, and an alphabetically sorted list of validated voter IDs.
+
+Individual voter IDs will not be associated with election selections.
+
+Percentages will be displayed to two decimal places.

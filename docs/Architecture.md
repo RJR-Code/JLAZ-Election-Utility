@@ -20,7 +20,7 @@ A single main window contains two tabs. Group controls logically and label them 
 
 ### Generate Voter IDs
 
-- Number of IDs, ID length, and permitted letters.
+- Number of IDs, ID length, permitted letters, and permitted digits.
 - Optional positional requirements dropdown (None, One, or Two).
   - Display position and character selectors only as needed.
   - Display a dynamic plain-English explanation beneath the selectors.
@@ -32,7 +32,7 @@ Generation defaults and positional logic are defined in [Requirements](Requireme
 ### Validate Votes
 
 - Official voter ID file selection.
-- Google Forms submission file selection.
+- Election submissions file selection.
 - Column assignment dropdowns and data preview for verification.
 - Eligible voter count.
 - Validate button.

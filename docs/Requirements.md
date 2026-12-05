@@ -22,7 +22,7 @@ IDs must be unique within the generated set. Reject invalid configurations befor
 
 ## Ballot Validation
 
-Each validation session processes one election contest using an official voter ID CSV and a Google Forms submission CSV. Column mapping and input formats are described in [File Specifications](FileSpecifications.md).
+Each validation session processes one election contest using an official voter ID CSV and an election submissions CSV. Column mapping and input formats are described in [File Specifications](FileSpecifications.md).
 
 - Trim leading and trailing whitespace from voter IDs and compare them without regard to capitalization.
 - Flag submissions with missing or unauthorized voter IDs. Authorization depends on the official ID list, not the current generation settings.
@@ -36,7 +36,7 @@ Preserve candidate names and selections as submitted. Exclude flagged ballots fr
 
 ## Election Results
 
-The administrator supplies the eligible voter count independently of the number of generated IDs.
+The administrator supplies the eligible voter count independently of the number of generated IDs. The eligible voter count must be between 1 and 10,000.
 
 Display:
 
