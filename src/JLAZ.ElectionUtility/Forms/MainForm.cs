@@ -17,6 +17,9 @@ public partial class MainForm : Form
         generateIdsButton.Click += GenerateIdsButton_Click;
         exportIdsButton.Click += ExportIdsButton_Click;
 
+        browseOfficialIdsButton.Click += BrowseOfficialIdsButton_Click;
+        browseSubmissionsButton.Click += BrowseSubmissionsButton_Click;
+
         // Update the explanation when rule inputs change
         positionalRuleCountInput.SelectedIndexChanged += UpdateRuleExplanation;
         rule1PositionInput.ValueChanged += UpdateRuleExplanation;
@@ -201,6 +204,33 @@ public partial class MainForm : Form
                 "Access Denied",
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Error);
+        }
+    }
+    // Select the official voter ID file
+    private void BrowseOfficialIdsButton_Click(object? sender, EventArgs e)
+    {
+        using OpenFileDialog openFileDialog = new OpenFileDialog();
+        openFileDialog.Title = "Select Official Voter ID File";
+        openFileDialog.Filter = "CSV files (*.csv)|*.csv";
+        openFileDialog.CheckFileExists = true;
+
+        if (openFileDialog.ShowDialog(this) == DialogResult.OK)
+        {
+            officialIdsFileInput.Text = openFileDialog.FileName;
+        }
+    }
+
+    // Select the election submissions file
+    private void BrowseSubmissionsButton_Click(object? sender, EventArgs e)
+    {
+        using OpenFileDialog openFileDialog = new OpenFileDialog();
+        openFileDialog.Title = "Select Election Submissions File";
+        openFileDialog.Filter = "CSV files (*.csv)|*.csv";
+        openFileDialog.CheckFileExists = true;
+
+        if (openFileDialog.ShowDialog(this) == DialogResult.OK)
+        {
+            submissionsFileInput.Text = openFileDialog.FileName;
         }
     }
 }

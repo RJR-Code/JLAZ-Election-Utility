@@ -9,6 +9,18 @@ partial class MainForm
     private TabControl mainTabControl;
     private TabPage generateIdsTab;
     private TabPage validateVotesTab;
+    private TableLayoutPanel validateVotesLayout;
+    private GroupBox voteValidationSettingsGroup;
+    private GroupBox voteValidationResultsGroup;
+    private TableLayoutPanel voteValidationSettingsLayout;
+    private TextBox officialIdsFileInput;
+    private Button browseOfficialIdsButton;
+    private TextBox submissionsFileInput;
+    private Button browseSubmissionsButton;
+    private NumericUpDown eligibleVoterCountInput;
+    private ComboBox voterIdColumnInput;
+    private ComboBox electionSelectionColumnInput;
+    private Button validateVotesButton;
     private TableLayoutPanel generateIdsLayout;
     private GroupBox voterIdSettingsGroup;
     private GroupBox generatedIdsGroup;
@@ -311,9 +323,193 @@ partial class MainForm
         mainTabControl.Dock = DockStyle.Fill;
         mainTabControl.TabPages.Add(generateIdsTab);
         mainTabControl.TabPages.Add(validateVotesTab);
+
+        // Main layout for the vote validation tab
+        validateVotesLayout = new TableLayoutPanel();
+        validateVotesLayout.Dock = DockStyle.Fill;
+        validateVotesLayout.ColumnCount = 1;
+        validateVotesLayout.RowCount = 2;
+
+        validateVotesLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 40));
+        validateVotesLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 60));
+
+        // Election validation settings
+        voteValidationSettingsGroup = new GroupBox();
+        voteValidationSettingsGroup.Text = "Election Validation Settings";
+        voteValidationSettingsGroup.Dock = DockStyle.Fill;
+
+        // Layout for election validation settings
+        voteValidationSettingsLayout = new TableLayoutPanel();
+        voteValidationSettingsLayout.Dock = DockStyle.Top;
+        voteValidationSettingsLayout.AutoSize = true;
+        voteValidationSettingsLayout.Padding = new Padding(4);
+        voteValidationSettingsLayout.ColumnCount = 2;
+        //Noting that the rowcount is here, because I fiddled with the rows a lot on my other layout.
+        voteValidationSettingsLayout.RowCount = 7;
+
+        voteValidationSettingsLayout.ColumnStyles.Add(
+            new ColumnStyle(SizeType.Percent, 100));
+        voteValidationSettingsLayout.ColumnStyles.Add(
+            new ColumnStyle(SizeType.AutoSize));
+
+        // Official voter ID file label
+        Label officialIdsFileLabel = new Label();
+        officialIdsFileLabel.Text = "Official Voter ID File (CSV):";
+        officialIdsFileLabel.AutoSize = true;
+
+        // Selected file path
+        officialIdsFileInput = new TextBox();
+        officialIdsFileInput.ReadOnly = true;
+        officialIdsFileInput.Dock = DockStyle.Fill;
+
+        // Browse button
+        browseOfficialIdsButton = new Button();
+        browseOfficialIdsButton.Text = "Browse...";
+        browseOfficialIdsButton.AutoSize = true;
+
+        // Add controls to the settings layout
+        voteValidationSettingsLayout.Controls.Add(officialIdsFileLabel, 0, 0);
+        voteValidationSettingsLayout.SetColumnSpan(officialIdsFileLabel, 2);
+
+        voteValidationSettingsLayout.Controls.Add(officialIdsFileInput, 0, 1);
+        voteValidationSettingsLayout.Controls.Add(browseOfficialIdsButton, 1, 1);
+
+        // Election submissions file label
+        Label submissionsFileLabel = new Label();
+        submissionsFileLabel.Text = "Election Submissions File (CSV):";
+        submissionsFileLabel.AutoSize = true;
+
+        // Selected submissions file path
+        submissionsFileInput = new TextBox();
+        submissionsFileInput.ReadOnly = true;
+        submissionsFileInput.Dock = DockStyle.Fill;
+
+        // Browse submissions button
+        browseSubmissionsButton = new Button();
+        browseSubmissionsButton.Text = "Browse...";
+        browseSubmissionsButton.AutoSize = true;
+
+        // Add submissions controls to the settings layout
+        voteValidationSettingsLayout.Controls.Add(submissionsFileLabel, 0, 2);
+        voteValidationSettingsLayout.SetColumnSpan(submissionsFileLabel, 2);
+
+        voteValidationSettingsLayout.Controls.Add(submissionsFileInput, 0, 3);
+        voteValidationSettingsLayout.Controls.Add(browseSubmissionsButton, 1, 3);
+
+        // Eligible voter count layout
+        FlowLayoutPanel eligibleVoterCountPanel = new FlowLayoutPanel();
+        eligibleVoterCountPanel.AutoSize = true;
+        eligibleVoterCountPanel.Dock = DockStyle.Fill;
+
+        // Eligible voter count label
+        Label eligibleVoterCountLabel = new Label();
+        eligibleVoterCountLabel.Text = "Eligible voters:";
+        eligibleVoterCountLabel.AutoSize = true;
+
+        // Eligible voter count input
+        eligibleVoterCountInput = new NumericUpDown();
+        eligibleVoterCountInput.Minimum = 1;
+        eligibleVoterCountInput.Maximum = 10000;
+        eligibleVoterCountInput.Value = 1;
+        eligibleVoterCountInput.Width = 90;
+
+        // Add controls to the panel
+        eligibleVoterCountPanel.Controls.Add(eligibleVoterCountLabel);
+        eligibleVoterCountPanel.Controls.Add(eligibleVoterCountInput);
+
+        // Add the panel to the settings layout
+        voteValidationSettingsLayout.Controls.Add(eligibleVoterCountPanel, 0, 4);
+        voteValidationSettingsLayout.SetColumnSpan(eligibleVoterCountPanel, 2);
+
+        // Column mapping layout
+        TableLayoutPanel columnMappingLayout = new TableLayoutPanel();
+        columnMappingLayout.Dock = DockStyle.Fill;
+        columnMappingLayout.AutoSize = true;
+        columnMappingLayout.ColumnCount = 2;
+        columnMappingLayout.RowCount = 2;
+
+        columnMappingLayout.ColumnStyles.Add(
+            new ColumnStyle(SizeType.AutoSize));
+        columnMappingLayout.ColumnStyles.Add(
+            new ColumnStyle(SizeType.Percent, 100));
+
+        // Voter ID column selection
+        Label voterIdColumnLabel = new Label();
+        voterIdColumnLabel.Text = "Voter ID column:";
+        voterIdColumnLabel.AutoSize = true;
+        voterIdColumnLabel.Anchor = AnchorStyles.Left;
+
+        voterIdColumnInput = new ComboBox();
+        voterIdColumnInput.DropDownStyle = ComboBoxStyle.DropDownList;
+        voterIdColumnInput.Dock = DockStyle.Fill;
+        voterIdColumnInput.Enabled = false;
+
+        // Election selection column
+        Label electionSelectionColumnLabel = new Label();
+        electionSelectionColumnLabel.Text = "Election selection column:";
+        electionSelectionColumnLabel.AutoSize = true;
+        electionSelectionColumnLabel.Anchor = AnchorStyles.Left;
+
+        electionSelectionColumnInput = new ComboBox();
+        electionSelectionColumnInput.DropDownStyle = ComboBoxStyle.DropDownList;
+        electionSelectionColumnInput.Dock = DockStyle.Fill;
+        electionSelectionColumnInput.Enabled = false;
+
+        // Add controls to the column mapping layout
+        columnMappingLayout.Controls.Add(voterIdColumnLabel, 0, 0);
+        columnMappingLayout.Controls.Add(voterIdColumnInput, 1, 0);
+
+        columnMappingLayout.Controls.Add(electionSelectionColumnLabel, 0, 1);
+        columnMappingLayout.Controls.Add(electionSelectionColumnInput, 1, 1);
+
+        // Add column mapping to the settings layout
+        voteValidationSettingsLayout.Controls.Add(columnMappingLayout, 0, 5);
+        voteValidationSettingsLayout.SetColumnSpan(columnMappingLayout, 2);
+
+        // Validate votes button
+        validateVotesButton = new Button();
+        validateVotesButton.Text = "Validate Votes";
+        validateVotesButton.Anchor = AnchorStyles.None;
+        validateVotesButton.Width = 200;
+        validateVotesButton.Height = 35;
+        validateVotesButton.Enabled = false;
+
+        // Add validation button to the settings layout
+        voteValidationSettingsLayout.Controls.Add(validateVotesButton, 0, 6);
+        voteValidationSettingsLayout.SetColumnSpan(validateVotesButton, 2);
+
+        voteValidationSettingsGroup.Controls.Add(voteValidationSettingsLayout);
+
+        // Scrollable container for vote validation settings
+        Panel voteValidationScrollPanel = new Panel();
+        voteValidationScrollPanel.Dock = DockStyle.Fill;
+        voteValidationScrollPanel.AutoScroll = true;
+
+        // Reduce vertical spacing between validation settings
+        foreach (Control control in voteValidationSettingsLayout.Controls)
+        {
+            control.Margin = new Padding(3, 1, 3, 1);
+        }
+
+        // Add the settings layout to the scrollable panel
+        voteValidationScrollPanel.Controls.Add(voteValidationSettingsLayout);
+        voteValidationSettingsGroup.Controls.Add(voteValidationScrollPanel);
+
+        // Election results
+        voteValidationResultsGroup = new GroupBox();
+        voteValidationResultsGroup.Text = "Election Results";
+        voteValidationResultsGroup.Dock = DockStyle.Fill;
+
+        // Add both groups to the validation layout
+        validateVotesLayout.Controls.Add(voteValidationSettingsGroup, 0, 0);
+        validateVotesLayout.Controls.Add(voteValidationResultsGroup, 0, 1);
+
+        validateVotesTab.Controls.Add(validateVotesLayout);
+
+
         Controls.Add(mainTabControl);
         AutoScaleMode = AutoScaleMode.Font;
-        ClientSize = new Size(800, 600);
+        ClientSize = new Size(1024, 768);
         MinimumSize = new Size(640, 480);
         StartPosition = FormStartPosition.CenterScreen;
         Text = "JLAZ Election Utility";
