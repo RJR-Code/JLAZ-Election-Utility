@@ -21,6 +21,23 @@ partial class MainForm
     private ComboBox voterIdColumnInput;
     private ComboBox electionSelectionColumnInput;
     private Button validateVotesButton;
+    private TableLayoutPanel electionResultsLayout;
+    private TabControl electionResultsTabControl;
+    private TabPage voteTotalsTab;
+    private TabPage flaggedBallotsTab;
+    private TabPage validatedIdsTab;
+    private Label eligibleVotersResultLabel;
+    private Label authorizedIdsResultLabel;
+    private Label totalSubmissionsResultLabel;
+    private Label validatedBallotsResultLabel;
+    private Label flaggedBallotsResultLabel;
+    private Label voterTurnoutResultLabel;
+    private Label electionResultsStatusLabel;
+    private DataGridView voteTotalsGrid;
+    private DataGridView flaggedBallotsGrid;
+    private DataGridView validatedIdsGrid;
+    private Button exportAuditButton;
+    private Button exportSummaryButton;
     private TableLayoutPanel generateIdsLayout;
     private GroupBox voterIdSettingsGroup;
     private GroupBox generatedIdsGroup;
@@ -500,6 +517,186 @@ partial class MainForm
         voteValidationResultsGroup.Text = "Election Results";
         voteValidationResultsGroup.Dock = DockStyle.Fill;
 
+        // Main election results layout
+        electionResultsLayout = new TableLayoutPanel();
+        electionResultsLayout.Dock = DockStyle.Fill;
+        electionResultsLayout.Padding = new Padding(4);
+        electionResultsLayout.ColumnCount = 1;
+        electionResultsLayout.RowCount = 3;
+
+        electionResultsLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+
+        electionResultsLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        electionResultsLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        electionResultsLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+
+        // Election results tabs
+        electionResultsTabControl = new TabControl();
+        electionResultsTabControl.Dock = DockStyle.Fill;
+
+        voteTotalsTab = new TabPage("Vote Totals");
+        flaggedBallotsTab = new TabPage("Flagged Ballots");
+        validatedIdsTab = new TabPage("Validated IDs");
+
+        // Add tabs to the results tab control
+        electionResultsTabControl.TabPages.Add(voteTotalsTab);
+        electionResultsTabControl.TabPages.Add(flaggedBallotsTab);
+        electionResultsTabControl.TabPages.Add(validatedIdsTab);
+
+        // Add the results tab control to the middle row
+        electionResultsLayout.Controls.Add(electionResultsTabControl, 0, 1);
+
+        // Election summary statistics layout
+        TableLayoutPanel electionSummaryLayout = new TableLayoutPanel();
+        electionSummaryLayout.Dock = DockStyle.Top;
+        electionSummaryLayout.AutoSize = true;
+        electionSummaryLayout.ColumnCount = 3;
+        electionSummaryLayout.RowCount = 5;
+
+        electionSummaryLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33F));
+        electionSummaryLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33F));
+        electionSummaryLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.34F));
+
+        // Automatically size all summary layout rows
+        for (int i = 0; i < electionSummaryLayout.RowCount; i++)
+        {
+            electionSummaryLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        }
+
+        // Summary statistic headings
+        electionSummaryLayout.Controls.Add(new Label { Text = "Eligible voters" }, 0, 0);
+        electionSummaryLayout.Controls.Add(new Label { Text = "Authorized IDs" }, 1, 0);
+        electionSummaryLayout.Controls.Add(new Label { Text = "Submissions" }, 2, 0);
+
+        electionSummaryLayout.Controls.Add(new Label { Text = "Validated ballots" }, 0, 2);
+        electionSummaryLayout.Controls.Add(new Label { Text = "Flagged ballots" }, 1, 2);
+        electionSummaryLayout.Controls.Add(new Label { Text = "Voter turnout" }, 2, 2);
+
+        // Summary statistic values
+        eligibleVotersResultLabel = new Label();
+        authorizedIdsResultLabel = new Label();
+        totalSubmissionsResultLabel = new Label();
+        validatedBallotsResultLabel = new Label();
+        flaggedBallotsResultLabel = new Label();
+        voterTurnoutResultLabel = new Label();
+
+        // Add statistic values beneath their headings
+        electionSummaryLayout.Controls.Add(eligibleVotersResultLabel, 0, 1);
+        electionSummaryLayout.Controls.Add(authorizedIdsResultLabel, 1, 1);
+        electionSummaryLayout.Controls.Add(totalSubmissionsResultLabel, 2, 1);
+
+        electionSummaryLayout.Controls.Add(validatedBallotsResultLabel, 0, 3);
+        electionSummaryLayout.Controls.Add(flaggedBallotsResultLabel, 1, 3);
+        electionSummaryLayout.Controls.Add(voterTurnoutResultLabel, 2, 3);
+
+        // Apply consistent summary formatting
+        foreach (Control control in electionSummaryLayout.Controls)
+        {
+            control.AutoSize = true;
+            control.Anchor = AnchorStyles.None;
+            control.Margin = new Padding(3, 2, 3, 2);
+
+            // Odd-numbered rows contain statistic values
+            if (electionSummaryLayout.GetRow(control) % 2 == 1)
+            {
+                control.Text = "—";
+                control.Font = new Font(Font.FontFamily, Font.Size * 1.5F, FontStyle.Bold);
+            }
+        }
+
+        // Election results status
+        electionResultsStatusLabel = new Label();
+        electionResultsStatusLabel.Text = "No election validated.";
+        electionResultsStatusLabel.AutoSize = true;
+        electionResultsStatusLabel.Anchor = AnchorStyles.None;
+        electionResultsStatusLabel.Margin = new Padding(4);
+        electionResultsStatusLabel.ForeColor = SystemColors.GrayText;
+
+        // Add status label across all three columns
+        electionSummaryLayout.Controls.Add(electionResultsStatusLabel, 0, 4);
+        electionSummaryLayout.SetColumnSpan(electionResultsStatusLabel, 3);
+
+        // Create election results grids
+        voteTotalsGrid = CreateResultsGrid();
+        flaggedBallotsGrid = CreateResultsGrid();
+        validatedIdsGrid = CreateResultsGrid();
+
+        // Define vote totals columns
+        voteTotalsGrid.Columns.Add("selection", "Selection");
+        voteTotalsGrid.Columns.Add("votes", "Votes");
+        voteTotalsGrid.Columns.Add("percentage", "Percentage");
+
+        voteTotalsGrid.Columns["selection"]!.FillWeight = 60;
+        voteTotalsGrid.Columns["votes"]!.FillWeight = 20;
+        voteTotalsGrid.Columns["percentage"]!.FillWeight = 20;
+
+        // Define flagged ballot columns
+        flaggedBallotsGrid.Columns.Add("csvRow", "CSV Row");
+        flaggedBallotsGrid.Columns.Add("voterId", "Voter ID");
+        flaggedBallotsGrid.Columns.Add("selection", "Vote Cast");
+        flaggedBallotsGrid.Columns.Add("reason", "Reasons for Flagging");
+
+        flaggedBallotsGrid.Columns["csvRow"]!.FillWeight = 10;
+        flaggedBallotsGrid.Columns["voterId"]!.FillWeight = 30;
+        flaggedBallotsGrid.Columns["selection"]!.FillWeight = 25;
+        flaggedBallotsGrid.Columns["reason"]!.FillWeight = 35;
+
+        // Define validated voter ID column
+        validatedIdsGrid.Columns.Add("voterId", "Validated Voter ID");
+
+        // Add grids to their respective tabs
+        voteTotalsTab.Controls.Add(voteTotalsGrid);
+        flaggedBallotsTab.Controls.Add(flaggedBallotsGrid);
+        validatedIdsTab.Controls.Add(validatedIdsGrid);
+
+        // Add summary statistics to the results layout
+        electionResultsLayout.Controls.Add(electionSummaryLayout, 0, 0);
+
+        // Report export layout
+        TableLayoutPanel reportExportLayout = new TableLayoutPanel();
+        reportExportLayout.Dock = DockStyle.Top;
+        reportExportLayout.AutoSize = true;
+        reportExportLayout.ColumnCount = 2;
+        reportExportLayout.RowCount = 1;
+
+        reportExportLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+        reportExportLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+        reportExportLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+
+        // Report export buttons
+        exportAuditButton = new Button();
+        exportAuditButton.Text = "Export Audit CSV";
+
+        exportSummaryButton = new Button();
+        exportSummaryButton.Text = "Export Summary TXT";
+
+        // Add buttons to export layout
+        reportExportLayout.Controls.Add(exportAuditButton, 0, 0);
+        reportExportLayout.Controls.Add(exportSummaryButton, 1, 0);
+
+        // Apply consistent button configuration
+        foreach (Control control in reportExportLayout.Controls)
+        {
+            control.Anchor = AnchorStyles.None;
+            control.Width = 200;
+            control.Height = 35;
+            control.Enabled = false;
+            control.Margin = new Padding(4);
+        }
+
+        // Add report export layout beneath results tabs
+        electionResultsLayout.Controls.Add(reportExportLayout, 0, 2);
+
+        // Scrollable container for election results
+        Panel electionResultsScrollPanel = new Panel();
+        electionResultsScrollPanel.Dock = DockStyle.Fill;
+        electionResultsScrollPanel.AutoScroll = true;
+        electionResultsScrollPanel.AutoScrollMinSize = new Size(0, 320);
+
+        // Add the results layout to the scrollable panel
+        electionResultsScrollPanel.Controls.Add(electionResultsLayout);
+        voteValidationResultsGroup.Controls.Add(electionResultsScrollPanel);
+
         // Add both groups to the validation layout
         validateVotesLayout.Controls.Add(voteValidationSettingsGroup, 0, 0);
         validateVotesLayout.Controls.Add(voteValidationResultsGroup, 0, 1);
@@ -513,6 +710,25 @@ partial class MainForm
         MinimumSize = new Size(640, 480);
         StartPosition = FormStartPosition.CenterScreen;
         Text = "JLAZ Election Utility";
+    }
+
+    // Create a read-only election results grid
+    private DataGridView CreateResultsGrid()
+    {
+        DataGridView grid = new DataGridView();
+
+        grid.Dock = DockStyle.Fill;
+        grid.ReadOnly = true;
+        grid.AllowUserToAddRows = false;
+        grid.AllowUserToDeleteRows = false;
+        grid.AllowUserToResizeRows = false;
+        grid.RowHeadersVisible = false;
+        grid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+        grid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+        grid.MultiSelect = false;
+        grid.BackgroundColor = SystemColors.Window;
+
+        return grid;
     }
 
     #endregion

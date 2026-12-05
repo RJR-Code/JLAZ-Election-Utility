@@ -32,6 +32,8 @@ Each validation session processes one election contest using an official voter I
 
 Preserve candidate names and selections as submitted. Exclude flagged ballots from validated totals and present them for administrative review without automatically resolving disputes.
 
+Flagged ballot details must include the source CSV row, voter ID, submitted election selection, and all reasons for flagging.
+
 **Open decision:** How to identify invalid, nonblank election selections without an authoritative candidate list.
 
 ## Election Results
