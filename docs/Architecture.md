@@ -4,6 +4,8 @@
 
 C#, .NET 10, and Windows Forms. Development uses Visual Studio Code and Git/GitHub. The application will be distributable as a standalone Windows executable, with no database or web server required.
 
+CsvHelper (version 34.1.0) is used for CSV processing. The dependency is managed through NuGet and will be bundled with the distributed application.
+
 ## Project Structure
 
 | Component | Responsibility                                                                                                       |
@@ -33,7 +35,8 @@ Generation defaults and positional logic are defined in [Requirements](Requireme
 
 - Official voter ID file selection.
 - Election submissions file selection.
-- Column assignment dropdowns and data preview for verification.
+- Column assignment dropdowns populated from the election submissions CSV headers.
+- Require two distinct column assignments before enabling validation.
 - Eligible voter count.
 - Validate button.
 - Election summary statistics and validation status.

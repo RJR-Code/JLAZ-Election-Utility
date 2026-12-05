@@ -11,12 +11,18 @@
 - Completely blank rows will be ignored.
 - Original imported files will remain unchanged.
 - Existing files will not be overwritten without confirmation.
+- Column headers must be nonblank and unique, regardless of capitalization or surrounding whitespace.
+- Nonblank records must contain the same number of fields as the header.
+- Malformed CSV files must be rejected.
+- Multiline quoted fields will be supported.
+- Original source line numbers must be preserved when importing records.
 
 ## 2. Official Voter ID File
 
 **Suggested filename:** `voter_ids.csv`
 
 The file contains one authorized voter ID per row.
+The file must contain exactly one named column and at least one nonblank voter ID. The column header name is not restricted.
 
 Example:
 
@@ -43,13 +49,12 @@ Timestamp,Voter ID:,To cast
 
 The application will read the column headers and allow the user to identify the columns containing:
 
-- Submission timestamp.
 - Voter ID.
 - Election selection.
 
-Recognizable column headers will be automatically selected when possible.
+Timestamp columns and other unassigned columns are ignored.
 
-A data preview will allow the user to verify the column assignments before validation.
+Recognizable column headers will be automatically selected when possible.
 
 Each required field must be assigned to a different column. Additional columns will be ignored.
 
@@ -64,7 +69,7 @@ The audit will contain all nonblank ballot submissions and their validation resu
 Columns:
 
 ```csv
-Timestamp,Voter ID,Selection,Status,Reason
+CSV Row,Voter ID,Selection,Status,Reasons
 ```
 
 The audit is intended for election administrators and will contain the information necessary to investigate flagged submissions.

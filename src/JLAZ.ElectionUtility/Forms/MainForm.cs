@@ -20,6 +20,9 @@ public partial class MainForm : Form
         browseOfficialIdsButton.Click += BrowseOfficialIdsButton_Click;
         browseSubmissionsButton.Click += BrowseSubmissionsButton_Click;
 
+        voterIdColumnInput.SelectedIndexChanged += ColumnSelectionChanged;
+        electionSelectionColumnInput.SelectedIndexChanged += ColumnSelectionChanged;
+
         // Update the explanation when rule inputs change
         positionalRuleCountInput.SelectedIndexChanged += UpdateRuleExplanation;
         rule1PositionInput.ValueChanged += UpdateRuleExplanation;
@@ -206,31 +209,132 @@ public partial class MainForm : Form
                 MessageBoxIcon.Error);
         }
     }
+
+    // Update validation readiness when column assignments change
+    private void ColumnSelectionChanged(object? sender, EventArgs e)
+    {
+        UpdateValidationReadiness();
+    }
+
+    // Determine whether the election is ready for validation
+    private void UpdateValidationReadiness()
+    {
+        validateVotesButton.Enabled =
+            !string.IsNullOrWhiteSpace(officialIdsFileInput.Text) &&
+            !string.IsNullOrWhiteSpace(submissionsFileInput.Text) &&
+            voterIdColumnInput.SelectedIndex >= 0 &&
+            electionSelectionColumnInput.SelectedIndex >= 0 &&
+            voterIdColumnInput.SelectedIndex != electionSelectionColumnInput.SelectedIndex;
+    }
+
     // Select the official voter ID file
     private void BrowseOfficialIdsButton_Click(object? sender, EventArgs e)
     {
-        using OpenFileDialog openFileDialog = new OpenFileDialog();
-        openFileDialog.Title = "Select Official Voter ID File";
-        openFileDialog.Filter = "CSV files (*.csv)|*.csv";
-        openFileDialog.CheckFileExists = true;
+        using OpenFileDialog dialog = new OpenFileDialog();
 
-        if (openFileDialog.ShowDialog(this) == DialogResult.OK)
+        dialog.Title = "Select Official Voter ID File";
+        dialog.Filter = "CSV files (*.csv)|*.csv";
+        dialog.CheckFileExists = true;
+
+        if (dialog.ShowDialog(this) != DialogResult.OK)
         {
-            officialIdsFileInput.Text = openFileDialog.FileName;
+            return;
+        }
+
+        try
+        {
+            // Read and validate the CSV headers
+            string[] headers = CsvImporter.ReadHeaders(dialog.FileName);
+
+            // Require a single voter ID column
+            if (headers.Length != 1)
+            {
+                throw new InvalidDataException(
+                    "The official voter ID file must contain exactly one column.");
+            }
+
+            // Read the official voter ID records
+            List<CsvRecord> records = CsvImporter.ReadRecords(dialog.FileName);
+
+            // Require at least one voter ID
+            if (records.Count == 0)
+            {
+                throw new InvalidDataException(
+                    "The official voter ID file contains no voter IDs.");
+            }
+
+            // Update the interface
+            officialIdsFileInput.Text = dialog.FileName;
+
+            UpdateValidationReadiness();
+        }
+        catch (Exception ex) when (
+            ex is IOException ||
+            ex is UnauthorizedAccessException ||
+            ex is InvalidDataException ||
+            ex is CsvHelper.CsvFormatException)
+        {
+            MessageBox.Show(
+                this,
+                ex.Message,
+                "CSV Import Error",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
         }
     }
 
     // Select the election submissions file
     private void BrowseSubmissionsButton_Click(object? sender, EventArgs e)
     {
-        using OpenFileDialog openFileDialog = new OpenFileDialog();
-        openFileDialog.Title = "Select Election Submissions File";
-        openFileDialog.Filter = "CSV files (*.csv)|*.csv";
-        openFileDialog.CheckFileExists = true;
+        using OpenFileDialog dialog = new OpenFileDialog();
 
-        if (openFileDialog.ShowDialog(this) == DialogResult.OK)
+        dialog.Title = "Select Election Submissions File";
+        dialog.Filter = "CSV files (*.csv)|*.csv";
+        dialog.CheckFileExists = true;
+
+        if (dialog.ShowDialog(this) != DialogResult.OK)
         {
-            submissionsFileInput.Text = openFileDialog.FileName;
+            return;
+        }
+
+        try
+        {
+            // Read and validate the CSV headers
+            string[] headers = CsvImporter.ReadHeaders(dialog.FileName);
+
+            // Require enough columns for both assignments
+            if (headers.Length < 2)
+            {
+                throw new InvalidDataException(
+                    "The submissions file must contain at least two columns.");
+            }
+
+            // Clear previous column assignments
+            voterIdColumnInput.Items.Clear();
+            electionSelectionColumnInput.Items.Clear();
+
+            // Populate both column dropdowns
+            voterIdColumnInput.Items.AddRange(headers);
+            electionSelectionColumnInput.Items.AddRange(headers);
+
+            // Update the interface
+            submissionsFileInput.Text = dialog.FileName;
+            voterIdColumnInput.Enabled = true;
+            electionSelectionColumnInput.Enabled = true;
+            UpdateValidationReadiness();
+        }
+        catch (Exception ex) when (
+            ex is IOException ||
+            ex is UnauthorizedAccessException ||
+            ex is InvalidDataException ||
+            ex is CsvHelper.CsvFormatException)
+        {
+            MessageBox.Show(
+                this,
+                ex.Message,
+                "CSV Import Error",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
         }
     }
 }
