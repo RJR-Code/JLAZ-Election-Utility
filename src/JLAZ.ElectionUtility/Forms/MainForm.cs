@@ -26,6 +26,8 @@ public partial class MainForm : Form
         electionSelectionColumnInput.SelectedIndexChanged += ColumnSelectionChanged;
 
         validateVotesButton.Click += ValidateVotesButton_Click;
+        exportAuditButton.Click += ExportAuditButton_Click;
+        exportSummaryButton.Click += ExportSummaryButton_Click;
         eligibleVoterCountInput.ValueChanged += EligibleVoterCountChanged;
 
         // Update the explanation when rule inputs change
@@ -276,6 +278,10 @@ public partial class MainForm : Form
             DisplayVoteTotals(currentElectionResult);
             DisplayFlaggedBallots(currentElectionResult);
             DisplayValidatedIds(currentElectionResult);
+
+            // Enable report exports after successful validation
+            exportAuditButton.Enabled = true;
+            exportSummaryButton.Enabled = true;
         }
         catch (Exception ex) when (
             ex is IOException ||
@@ -371,6 +377,128 @@ public partial class MainForm : Form
         foreach (string voterId in result.ValidatedVoterIds)
         {
             validatedIdsGrid.Rows.Add(voterId);
+        }
+    }
+
+    // Export the administrative election audit
+    private void ExportAuditButton_Click(object? sender, EventArgs e)
+    {
+        ExportElectionReport(
+            "Export Administrative Audit",
+            "CSV files (*.csv)|*.csv",
+            "election_audit.csv",
+            "csv",
+            ElectionReportExporter.ExportAuditCsv);
+    }
+
+    // Export the membership-facing election summary
+    private void ExportSummaryButton_Click(object? sender, EventArgs e)
+    {
+        ExportElectionReport(
+            "Export Membership Summary",
+            "Text files (*.txt)|*.txt",
+            "election_summary.txt",
+            "txt",
+            ElectionReportExporter.ExportSummaryTxt);
+    }
+
+    // Handle report file selection, overwrite protection, and export
+    private void ExportElectionReport(
+        string title,
+        string filter,
+        string fileName,
+        string extension,
+        Action<string, ElectionResult, bool> exportMethod)
+    {
+        if (currentElectionResult == null)
+        {
+            return;
+        }
+
+        // Configure the Save As dialog
+        using SaveFileDialog dialog = new SaveFileDialog();
+
+        dialog.Title = title;
+        dialog.Filter = filter;
+        dialog.FileName = fileName;
+        dialog.DefaultExt = extension;
+        dialog.AddExtension = true;
+        dialog.OverwritePrompt = false;
+
+        // Stop if the user cancels
+        if (dialog.ShowDialog(this) != DialogResult.OK)
+        {
+            return;
+        }
+
+        try
+        {
+            // Protect original election input files
+            string exportPath = Path.GetFullPath(dialog.FileName);
+
+            if (string.Equals(
+                    exportPath,
+                    Path.GetFullPath(officialIdsFileInput.Text),
+                    StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(
+                    exportPath,
+                    Path.GetFullPath(submissionsFileInput.Text),
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                MessageBox.Show(
+                    this,
+                    "An original election input file cannot be overwritten.",
+                    "Protected Election File",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+
+                return;
+            }
+
+            // Require confirmation before overwriting an existing file
+            bool overwriteExisting = File.Exists(exportPath);
+
+            if (overwriteExisting)
+            {
+                DialogResult confirmation = MessageBox.Show(
+                    this,
+                    "This file already exists. Do you want to replace it?",
+                    "Confirm Overwrite",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Warning,
+                    MessageBoxDefaultButton.Button2);
+
+                if (confirmation != DialogResult.Yes)
+                {
+                    return;
+                }
+            }
+
+            // Export the selected report
+            exportMethod(
+                exportPath,
+                currentElectionResult,
+                overwriteExisting);
+
+            MessageBox.Show(
+                this,
+                "Election report exported successfully.",
+                "Export Complete",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
+        }
+        catch (Exception ex) when (
+            ex is IOException ||
+            ex is UnauthorizedAccessException ||
+            ex is ArgumentException ||
+            ex is NotSupportedException)
+        {
+            MessageBox.Show(
+                this,
+                ex.Message,
+                "Export Error",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
         }
     }
 
