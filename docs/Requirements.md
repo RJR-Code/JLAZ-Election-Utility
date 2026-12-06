@@ -50,7 +50,7 @@ Display percentages to two decimal places; omit calculations with zero or invali
 ## Usability and Privacy
 
 - Provide a straightforward interface and clear error messages.
-- Retain preferences, not election data, between sessions.
+- Start each session with default settings.
 - Operate offline without collecting or transmitting telemetry. Do not require voter names or other personally identifying information.
 
 ## Election Integrity

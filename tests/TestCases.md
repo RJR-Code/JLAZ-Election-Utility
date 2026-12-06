@@ -289,3 +289,14 @@ Start each item with fresh displayed results from `test_mixed_ballots.csv` (10 e
 ## Fixture maintenance
 
 Keep all fixtures fictional. Do not commit real election files or reports. The intentionally malformed fixtures must remain malformed. Preserve embedded line breaks and whitespace in the complex fixture. If testing external edits, work on disposable copies outside the repository. This checklist defines expectations; it does not certify that the Windows application has passed.
+
+## Report Export Regression Testing
+
+- [x] Complex CSV fields and original values preserved.
+- [x] All flagged ballots handled correctly.
+- [x] Elections with no submissions handled correctly.
+- [x] Overwrite confirmation, cancellation, and input file protection.
+- [x] Export failures handled without crashing.
+- [x] Export buttons disabled when validation inputs change.
+
+All six report export tests passed without requiring code changes.

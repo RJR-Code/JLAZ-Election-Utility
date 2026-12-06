@@ -10,7 +10,7 @@ C#, .NET 10, Windows Forms, Visual Studio Code, Git/GitHub. Distribute as a stan
 |---|---|
 | Forms | Controls, events, input and result display. |
 | Models | Application data and settings. |
-| Services | ID generation, CSV processing, ballot validation, calculations, reports and settings. |
+| Services | ID generation, CSV processing, ballot validation, calculations and reports. |
 
 Keep processing independent of the interface; maintain automated tests separately. Use descriptive names and clear responsibilities.
 
@@ -30,4 +30,4 @@ File selection, eligible voter count, column dropdowns populated from CSV header
 
 `CsvImporter` parses records and headers. `BallotValidator` processes official IDs, maps submissions, detects duplicates and validates ballots. Hash-based collections give expected linear ballot validation time for bounded ID lengths. Identical validation inputs and settings must produce consistent results.
 
-Process election data in memory; store preferences locally. Save exports to user-selected locations. Handle malformed, invalid or inaccessible files without unexpected termination.
+Process election data in memory. Do not persist application preferences or election data between sessions. Save exports to user-selected locations. Handle malformed, invalid or inaccessible files without unexpected termination.
