@@ -1,0 +1,13 @@
+Timestamp,Voter ID,Selection
+TEST-001,  ghi789  ,Wonder Woman
+
+TEST-002,ABC123,"Batman, ""The Dark Knight"""
+TEST-003,DEF456,"Superman
+(The Man of Steel)"
+TEST-004,  bcd890 ,Wonder Woman
+,,
+TEST-005,MNO345,Wonder Woman
+TEST-006,  WHYSoSERIOUS  ,Joker
+TEST-007, whysoserious ,
+TEST-008,,Wonder Woman
+TEST-009,PQR678,   

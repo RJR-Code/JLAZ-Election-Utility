@@ -501,3 +501,6 @@ $RECYCLE.BIN/
 # Private JSON files
 *.private.json
 *.local.json
+
+# Allow fictional test data
+!/tests/**/*.csv

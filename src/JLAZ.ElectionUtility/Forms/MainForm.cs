@@ -7,6 +7,8 @@ namespace JLAZ.ElectionUtility.Forms;
 
 public partial class MainForm : Form
 {
+    private ElectionResult? currentElectionResult;
+
     public MainForm()
     {
         InitializeComponent();
@@ -264,19 +266,16 @@ public partial class MainForm : Form
             List<BallotValidationResult> results =
                 BallotValidator.ValidateBallots(submissions, officialIds);
 
-            // Temporary validation summary
-            int validCount = results.Count(result => result.IsValid);
-            int flaggedCount = results.Count - validCount;
+            // Calculate and display election results
+            currentElectionResult = ElectionCalculator.CalculateResults(
+                results,
+                (int)eligibleVoterCountInput.Value,
+                officialIds.AuthorizedIds.Count);
 
-            MessageBox.Show(
-                this,
-                $"Authorized voter IDs: {officialIds.AuthorizedIds.Count}\n" +
-                $"Total submissions: {results.Count}\n" +
-                $"Validated ballots: {validCount}\n" +
-                $"Flagged ballots: {flaggedCount}",
-                "Validation Complete",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information);
+            DisplaySummaryStatistics(currentElectionResult);
+            DisplayVoteTotals(currentElectionResult);
+            DisplayFlaggedBallots(currentElectionResult);
+            DisplayValidatedIds(currentElectionResult);
         }
         catch (Exception ex) when (
             ex is IOException ||
@@ -294,6 +293,87 @@ public partial class MainForm : Form
         }
     }
 
+    // Display calculated election summary statistics
+    private void DisplaySummaryStatistics(ElectionResult result)
+    {
+        eligibleVotersResultLabel.Text =
+            result.EligibleVoterCount.ToString("N0");
+
+        authorizedIdsResultLabel.Text =
+            result.AuthorizedIdCount.ToString("N0");
+
+        totalSubmissionsResultLabel.Text =
+            result.TotalSubmissions.ToString("N0");
+
+        validatedBallotsResultLabel.Text =
+            result.ValidatedBallotCount.ToString("N0");
+
+        flaggedBallotsResultLabel.Text =
+            result.FlaggedBallotCount.ToString("N0");
+
+        voterTurnoutResultLabel.Text =
+            result.VoterTurnoutPercentage.HasValue
+                ? $"{result.VoterTurnoutPercentage.Value:N2}%"
+                : "—";
+
+        // Indicate whether the results require administrative review
+        if (result.IsProvisional)
+        {
+            electionResultsStatusLabel.Text =
+                "Provisional results — flagged ballots require review.";
+            electionResultsStatusLabel.ForeColor = Color.DarkOrange;
+        }
+        else
+        {
+            electionResultsStatusLabel.Text =
+                "Validation complete — no flagged ballots.";
+            electionResultsStatusLabel.ForeColor = Color.DarkGreen;
+        }
+    }
+
+    // Display calculated vote totals and percentages
+    private void DisplayVoteTotals(ElectionResult result)
+    {
+        voteTotalsGrid.Rows.Clear();
+
+        foreach (VoteTotal total in result.VoteTotals)
+        {
+            voteTotalsGrid.Rows.Add(
+                total.ElectionSelection,
+                total.VoteCount.ToString("N0"),
+                $"{total.Percentage:N2}%");
+        }
+    }
+
+    // Display flagged ballots and all applicable reasons
+    private void DisplayFlaggedBallots(ElectionResult result)
+    {
+        flaggedBallotsGrid.Rows.Clear();
+
+        foreach (BallotValidationResult ballot in result.Ballots)
+        {
+            if (!ballot.IsValid)
+            {
+                flaggedBallotsGrid.Rows.Add(
+                    ballot.Ballot.SourceRowNumber,
+                    ballot.Ballot.VoterId,
+                    ballot.Ballot.ElectionSelection,
+                    string.Join("; ", ballot.FlaggingReasons));
+            }
+        }
+    }
+
+    // Display alphabetized validated voter IDs
+    private void DisplayValidatedIds(ElectionResult result)
+    {
+        validatedIdsGrid.Rows.Clear();
+
+        foreach (string voterId in result.ValidatedVoterIds)
+        {
+            validatedIdsGrid.Rows.Add(voterId);
+        }
+    }
+
     // Clear results when the eligible voter count changes
     private void EligibleVoterCountChanged(object? sender, EventArgs e)
     {
@@ -303,6 +383,7 @@ public partial class MainForm : Form
     // Clear previous election results and disable report exports
     private void ClearElectionResults()
     {
+        currentElectionResult = null;
         eligibleVotersResultLabel.Text = "—";
         authorizedIdsResultLabel.Text = "—";
         totalSubmissionsResultLabel.Text = "—";

@@ -641,6 +641,13 @@ partial class MainForm
         flaggedBallotsGrid.Columns["selection"]!.FillWeight = 25;
         flaggedBallotsGrid.Columns["reason"]!.FillWeight = 35;
 
+        // Allow lengthy ballot details to remain fully visible
+flaggedBallotsGrid.DefaultCellStyle.WrapMode =
+    DataGridViewTriState.True;
+
+flaggedBallotsGrid.AutoSizeRowsMode =
+    DataGridViewAutoSizeRowsMode.AllCells;
+
         // Define validated voter ID column
         validatedIdsGrid.Columns.Add("voterId", "Validated Voter ID");
 
