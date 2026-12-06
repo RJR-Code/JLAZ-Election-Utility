@@ -247,44 +247,44 @@ Mark each item only after checking the actual application. A result differing fr
 
 ### Round 1 — Calculations
 
-- [ ] 1. All valid: `test_all_valid.csv`; compare summary, vote totals, IDs and status.
-- [ ] 2. Mixed: `test_mixed_ballots.csv`; compare every grid and summary.
-- [ ] 3. All flagged: `test_all_flagged.csv`; no validated votes or IDs, turnout 0.00%, provisional.
-- [ ] 4. No submissions: `test_no_submissions.csv`; all grids empty, no flags, 0.00% turnout.
-- [ ] 5. Full turnout: `test_full_turnout.csv`; 100.00%.
-- [ ] 6. Over 100%: same full-turnout fixture, eligible count 5; 200.00%, no flags. Restore 10 afterward.
-- [ ] 7. Ties: `test_tied_results.csv`; Superman, Batman, Wonder Woman in that order, two votes and 33.33% each. No tie is broken.
-- [ ] 8. Uneven: `test_uneven_distribution.csv`; compare ordering and rounded percentages.
+- [x] 1. All valid: `test_all_valid.csv`; compare summary, vote totals, IDs and status.
+- [x] 2. Mixed: `test_mixed_ballots.csv`; compare every grid and summary.
+- [x] 3. All flagged: `test_all_flagged.csv`; no validated votes or IDs, turnout 0.00%, provisional.
+- [x] 4. No submissions: `test_no_submissions.csv`; all grids empty, no flags, 0.00% turnout.
+- [x] 5. Full turnout: `test_full_turnout.csv`; 100.00%.
+- [x] 6. Over 100%: same full-turnout fixture, eligible count 5; 200.00%, no flags. Restore 10 afterward.
+- [x] 7. Ties: `test_tied_results.csv`; Superman, Batman, Wonder Woman in that order, two votes and 33.33% each. No tie is broken.
+- [x] 8. Uneven: `test_uneven_distribution.csv`; compare ordering and rounded percentages.
 
 ### Round 2 — Data accuracy
 
-- [ ] 9. Multiple reasons: `test_all_flagged.csv` and `test_complex_fields.csv`; exact reasons in listed order.
-- [ ] 10. Blank rows: complex fixture; physical lines 3 and 8 ignored; later source rows must not shift.
-- [ ] 11. Multiline fields: complex fixture; Superman selection spans physical lines 5–6. Check displayed selection and flagged rows after it.
-- [ ] 12. Quoted comma and quotes: complex fixture; Batman, "The Dark Knight" preserved.
-- [ ] 13. Mixed case: complex fixture; `bcd890` and `ghi789` validate and sort ignoring case.
-- [ ] 14. Whitespace: complex fixture; valid IDs trimmed, original flagged ID and selection whitespace preserved. Use a debugger or inspect model values if spaces cannot be distinguished visually.
-- [ ] 15. Ballot Stuffing: `test_ballot_stuffing.csv`; 60 submissions, 50 flags, 10 valid, 100.00% turnout, no Joker row in Vote Totals. Check duplicate unauthorized reasons as well.
+- [x] 9. Multiple reasons: `test_all_flagged.csv` and `test_complex_fields.csv`; exact reasons in listed order.
+- [x] 10. Blank rows: complex fixture; physical lines 3 and 8 ignored; later source rows must not shift.
+- [x] 11. Multiline fields: complex fixture; Superman selection spans physical lines 5–6. Check displayed selection and flagged rows after it.
+- [x] 12. Quoted comma and quotes: complex fixture; Batman, "The Dark Knight" preserved.
+- [x] 13. Mixed case: complex fixture; `bcd890` and `ghi789` validate and sort ignoring case.
+- [x] 14. Whitespace: complex fixture; valid IDs trimmed, original flagged ID and selection whitespace preserved. Use a debugger or inspect model values if spaces cannot be distinguished visually.
+- [x] 15. Ballot Stuffing: `test_ballot_stuffing.csv`; 60 submissions, 50 flags, 10 valid, 100.00% turnout, no Joker row in Vote Totals. Check duplicate unauthorized reasons as well.
 
 ### Round 3 — Results lifecycle
 
 Start each item with fresh displayed results from `test_mixed_ballots.csv` (10 eligible). Clear means all six summary fields return to dashes, all grids empty, no-election status and both export buttons disabled.
 
-- [ ] 16. Change eligible count; results clear. Restore and validate.
-- [ ] 17. Change voter ID mapping to Timestamp; results clear. Restore and validate.
-- [ ] 18. Change selection mapping to Timestamp; results clear. Restore and validate.
-- [ ] 19. Choose another authorized ID file (`00_test_long_ids.csv`); results clear. Restore and validate.
-- [ ] 20. Choose another submissions file (`test_reordered_columns.csv`); results clear and mappings reset. Map by name and validate; compare full turnout.
-- [ ] 21. Validate identical inputs twice; no duplicated grid entries or changed values/order.
-- [ ] 22. Validate after earlier success, then fail: make a disposable copy of `test_mixed_ballots.csv` OUTSIDE the repository, select it and validate successfully. Modify its body to have an unterminated quote without changing its header, then validate again. Results clear; error appears. Also try the rejection fixtures above. Do not modify tracked fixtures.
-- [ ] 23. Open and cancel each file browser; displayed results and selected paths remain unchanged.
+- [x] 16. Change eligible count; results clear. Restore and validate.
+- [x] 17. Change voter ID mapping to Timestamp; results clear. Restore and validate.
+- [x] 18. Change selection mapping to Timestamp; results clear. Restore and validate.
+- [x] 19. Choose another authorized ID file (`00_test_long_ids.csv`); results clear. Restore and validate.
+- [x] 20. Choose another submissions file (`test_reordered_columns.csv`); results clear and mappings reset. Map by name and validate; compare full turnout.
+- [x] 21. Validate identical inputs twice; no duplicated grid entries or changed values/order.
+- [x] 22. Validate after earlier success, then fail: make a disposable copy of `test_mixed_ballots.csv` OUTSIDE the repository, select it and validate successfully. Modify its body to have an unterminated quote without changing its header, then validate again. Results clear; error appears. Also try the rejection fixtures above. Do not modify tracked fixtures.
+- [x] 23. Open and cancel each file browser; displayed results and selected paths remain unchanged.
 
 ### Round 4 — Interface
 
-- [ ] 24. Long reasons: `test_all_flagged.csv` or `test_complex_fields.csv`; every reason readable, including on narrow windows.
-- [ ] 25. Long IDs and selections: `00_test_long_ids.csv` + `test_long_fields.csv`, 11 eligible. Check all three grids for readable or accessible full values; note any truncation that blocks review.
-- [ ] 26. Resize with complex or long fixture results visible; scroll to all controls and grid contents.
-- [ ] 27. Attempt to edit cells in all three grids; no changes accepted.
+- [x] 24. Long reasons: `test_all_flagged.csv` or `test_complex_fields.csv`; every reason readable, including on narrow windows.
+- [x] 25. Long IDs and selections: `00_test_long_ids.csv` + `test_long_fields.csv`, 11 eligible. Check all three grids for readable or accessible full values; note any truncation that blocks review.
+- [x] 26. Resize with complex or long fixture results visible; scroll to all controls and grid contents.
+- [x] 27. Attempt to edit cells in all three grids; no changes accepted.
 
 ## Fixture maintenance
 
