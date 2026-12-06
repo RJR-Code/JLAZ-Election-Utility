@@ -54,7 +54,7 @@ The application will read the column headers and allow the user to identify the 
 
 Timestamp columns and other unassigned columns are ignored.
 
-Recognizable column headers will be automatically selected when possible.
+The administrator must manually assign both columns before validation can proceed.
 
 Each required field must be assigned to a different column. Additional columns will be ignored.
 
