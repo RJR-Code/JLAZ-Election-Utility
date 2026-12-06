@@ -16,10 +16,17 @@ public static class CsvImporter
     // Read nonblank records from a CSV file
     public static List<CsvRecord> ReadRecords(string filePath)
     {
+        return ReadRecords(filePath, out _);
+    }
+
+    // Read nonblank records and return their associated column headers
+    public static List<CsvRecord> ReadRecords(
+        string filePath,
+        out string[] headers)
+    {
         using CsvReader csv = CsvReader.FromFile(filePath, CreateConfiguration());
-
-        string[] headers = ReadHeaderRecord(csv);
-
+        headers = ReadHeaderRecord(csv);
+        
         List<CsvRecord> records = new List<CsvRecord>();
 
         // Read each record following the header

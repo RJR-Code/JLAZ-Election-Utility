@@ -1,30 +1,17 @@
-# JLAZ Election Utility
-## File Specifications
+# JLAZ Election Utility — File Specifications
 
-**Version:** 0.1.0  
-**Last Updated:** December 5, 2026
+## General File Handling
 
-## 1. General File Handling
+- UTF-8 CSV with nonblank, unique headers (ignore case and surrounding whitespace).
+- Support quoted commas and multiline fields; reject malformed CSV and inconsistent field counts in nonblank records.
+- Ignore completely blank records; preserve source line numbers and original mapped ballot values.
+- Leave imported files unchanged; confirm before overwriting exports.
 
-- CSV files will use UTF-8 encoding and include column headers.
-- Quoted values containing commas will be supported.
-- Completely blank rows will be ignored.
-- Original imported files will remain unchanged.
-- Existing files will not be overwritten without confirmation.
-- Column headers must be nonblank and unique, regardless of capitalization or surrounding whitespace.
-- Nonblank records must contain the same number of fields as the header.
-- Malformed CSV files must be rejected.
-- Multiline quoted fields will be supported.
-- Original source line numbers must be preserved when importing records.
+## Official Voter ID File
 
-## 2. Official Voter ID File
+Suggested filename: `voter_ids.csv` (also the generated ID export format).
 
-**Suggested filename:** `voter_ids.csv`
-
-The file contains one authorized voter ID per row.
-The file must contain exactly one named column and at least one nonblank voter ID. The column header name is not restricted.
-
-Example:
+Exactly one named column, any header name, at least one nonblank ID. One authorized ID per row. Authorization is independent of current generation settings.
 
 ```csv
 code
@@ -33,13 +20,7 @@ B3M6QR8T2LKP5Z9H
 C8D4HJ7L2RST9N5Q
 ```
 
-Ballot authorization is determined by the contents of this file, independently of the current voter ID generation settings.
-
-## 3. Election Submissions File
-
-The election submissions file is a CSV containing ballot submissions.
-
-Example:
+## Election Submissions File
 
 ```csv
 Timestamp,Voter ID:,To cast
@@ -47,39 +28,20 @@ Timestamp,Voter ID:,To cast
 12/2/2026 10:16:00,B3M6QR8T2LKP5Z9H,Candidate B
 ```
 
-The application will read the column headers and allow the user to identify the columns containing:
+Manually assign two distinct columns: voter ID and election selection. Ignore all other columns, including timestamps. Require both assignments before validation. Recheck headers at validation; if changed, require reloading and reassignment.
 
-- Voter ID.
-- Election selection.
+## Detailed Election Audit
 
-Timestamp columns and other unassigned columns are ignored.
+Suggested filename: `election_audit.csv`.
 
-The administrator must manually assign both columns before validation can proceed.
-
-Each required field must be assigned to a different column. Additional columns will be ignored.
-
-Validation cannot proceed without the required column assignments.
-
-## 4. Detailed Election Audit
-
-**Suggested filename:** `election_audit.csv`
-
-The audit will contain all nonblank ballot submissions and their validation results.
-
-Columns:
+Administrative report of every nonblank submission and its validation result.
 
 ```csv
 CSV Row,Voter ID,Selection,Status,Reasons
 ```
 
-The audit is intended for election administrators and will contain the information necessary to investigate flagged submissions.
+## Membership Election Summary
 
-## 5. Membership Election Summary
+Suggested filename: `election_summary.txt`.
 
-**Suggested filename:** `election_summary.txt`
-
-A human-readable report containing election statistics, candidate totals, percentages, and an alphabetically sorted list of validated voter IDs.
-
-Individual voter IDs will not be associated with election selections.
-
-Percentages will be displayed to two decimal places.
+Human-readable election statistics, selection totals, percentages and alphabetically sorted validated IDs. Never associate individual voter IDs with election selections in this report.

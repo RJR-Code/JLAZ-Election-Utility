@@ -2,75 +2,57 @@
 
 ## Purpose
 
-A standalone Windows desktop application to assist Justice League Arizona with anonymous elections by generating voter IDs, validating ballots, calculating results, and exporting reports.
+Offline Windows application for anonymous Justice League Arizona elections.
 
 ## Voter ID Generation
 
-Generate unique voter IDs using cryptographically secure randomness. The user can configure the following settings:
+Generate unique IDs using cryptographically secure randomness.
 
 | Setting | Default |
 |---|---|
-| Number of IDs | 60 |
-| ID length (min 3, max 64) | 16 characters |
+| Number of IDs (1–10,000) | 60 |
+| ID length (3–64) | 16 |
 | Permitted uppercase letters | A–Z |
 | Permitted digits | 0–9 |
-| Optional positional requirements (zero, one, or two) | None |
+| Positional requirements (zero, one, or two) | None |
 
-When two positional requirements are enabled, at least one must be satisfied. Both may be satisfied. Both requirements may reference the same character position.
-
-IDs must be unique within the generated set. Reject invalid configurations before generating IDs, including configurations that cannot produce the requested number of unique IDs.
+Two positional requirements use inclusive OR and may reference the same position. Reject invalid or impossible configurations before generation.
 
 ## Ballot Validation
 
-Each validation session processes one election contest using an official voter ID CSV and an election submissions CSV. Column mapping and input formats are described in [File Specifications](FileSpecifications.md).
+Process one contest at a time using the official ID and submission files.
 
-- Trim leading and trailing whitespace from voter IDs and compare them without regard to capitalization.
-- Flag submissions with missing or unauthorized voter IDs. Authorization depends on the official ID list, not the current generation settings.
-- Identify missing or invalid election selections.
-- Identify and report duplicate IDs in the official ID list.
-- Flag every submission associated with a voter ID used in multiple submissions.
+Compare voter IDs case-insensitively after trimming surrounding whitespace. Reject duplicate official IDs and identify their source rows. Stop validation if either file is invalid.
 
-Preserve candidate names and selections as submitted. Exclude flagged ballots from validated totals and present them for administrative review without automatically resolving disputes.
+Flag every applicable ballot issue:
 
-Flagged ballot details must include the source CSV row, voter ID, submitted election selection, and all reasons for flagging.
+- Missing or unauthorized voter ID.
+- Repeated voter ID (flag every associated submission).
+- Missing or whitespace-only election selection.
 
-**Open decision:** How to identify invalid, nonblank election selections without an authoritative candidate list.
+Trust the multiple-choice submission platform: accept any nonblank selection as submitted. No candidate list is required.
+
+Count valid ballots, exclude flagged ballots, and present all flagging reasons for administrative review. Never resolve disputes automatically.
 
 ## Election Results
 
-The administrator supplies the eligible voter count independently of the number of generated IDs. The eligible voter count must be between 1 and 10,000.
+The administrator supplies the eligible voter count, independently of generated IDs.
 
 Display:
 
-- Eligible voter count and authorized voter ID count.
-- Total nonblank submissions, validated ballots, and flagged ballots.
-- Validated voter turnout.
-- Validated vote totals and percentages for each selection.
-- An alphabetically sorted list of validated voter IDs.
+- Eligible voters, authorized IDs, total nonblank submissions, validated and flagged ballots.
+- Turnout = validated ballots / eligible voters × 100.
+- Votes per selection with validated votes; percentage = selection votes / total validated votes × 100.
+- Alphabetically sorted validated IDs and flagged ballot details (source row, voter ID, selection, reasons).
 
-Turnout = validated ballots / eligible voters × 100.
-
-Vote percentage = votes for a selection / total validated votes × 100.
-
-Do not calculate percentages when the denominator is zero or invalid. Display percentages to two decimal places. Mark results as provisional while flagged submissions remain unresolved.
-
-## Exports
-
-- Generated voter IDs (CSV).
-- Detailed administrative election audit (CSV).
-- Membership-facing election summary (TXT).
-
-The membership summary must not associate individual voter IDs with election selections. See [File Specifications](FileSpecifications.md) for report contents and formats.
+Display percentages to two decimal places; omit calculations with zero or invalid denominators. Mark results provisional while flags remain unresolved. Clear results and disable exports when validation inputs change or validation begins again.
 
 ## Usability and Privacy
 
-- Provide a straightforward interface with clear error messages.
-- Retain application preferences between sessions, but do not automatically retain election data.
-- Operate entirely offline without collecting or transmitting telemetry.
-- Do not require voter names or other personally identifying information.
+- Provide a straightforward interface and clear error messages.
+- Retain preferences, not election data, between sessions.
+- Operate offline without collecting or transmitting telemetry. Do not require voter names or other personally identifying information.
 
 ## Election Integrity
 
-Each eligible voter is entitled to one vote per contest. Generating extra IDs does not authorize extra voters.
-
-The application validates the supplied data but cannot independently verify who received or used a voter ID. Election administrators are responsible for distributing IDs appropriately, protecting election files, reviewing disputed submissions, and certifying results.
+One vote per eligible voter per contest; extra generated IDs do not authorize extra voters. The application cannot verify who received or used an ID. Administrators distribute IDs, protect files, resolve disputes and certify results.

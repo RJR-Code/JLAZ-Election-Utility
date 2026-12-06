@@ -23,6 +23,9 @@ public partial class MainForm : Form
         voterIdColumnInput.SelectedIndexChanged += ColumnSelectionChanged;
         electionSelectionColumnInput.SelectedIndexChanged += ColumnSelectionChanged;
 
+        validateVotesButton.Click += ValidateVotesButton_Click;
+        eligibleVoterCountInput.ValueChanged += EligibleVoterCountChanged;
+
         // Update the explanation when rule inputs change
         positionalRuleCountInput.SelectedIndexChanged += UpdateRuleExplanation;
         rule1PositionInput.ValueChanged += UpdateRuleExplanation;
@@ -213,7 +216,109 @@ public partial class MainForm : Form
     // Update validation readiness when column assignments change
     private void ColumnSelectionChanged(object? sender, EventArgs e)
     {
+        ClearElectionResults();
         UpdateValidationReadiness();
+    }
+
+    // Execute the ballot validation workflow
+    private void ValidateVotesButton_Click(object? sender, EventArgs e)
+    {
+        ClearElectionResults();
+
+        try
+        {
+            // Import and verify official voter ID records
+            List<CsvRecord> officialRecords = CsvImporter.ReadRecords(
+                officialIdsFileInput.Text, out string[] officialHeaders);
+
+            if (officialHeaders.Length != 1)
+            {
+                throw new InvalidDataException(
+                    "The official voter ID file must contain exactly one column.");
+            }
+
+            OfficialVoterIdResult officialIds =
+                BallotValidator.ProcessOfficialIds(officialRecords);
+
+            // Import election submission records
+            List<CsvRecord> submissionRecords = CsvImporter.ReadRecords(
+                submissionsFileInput.Text, out string[] submissionHeaders);
+
+            // Verify column headers have not changed since assignment
+            if (!voterIdColumnInput.Items.Cast<string>()
+                .SequenceEqual(submissionHeaders, StringComparer.Ordinal))
+            {
+                throw new InvalidDataException(
+                    "The election submission column headers have changed. " +
+                    "Please select the file again and reassign the columns.");
+            }
+
+            // Convert CSV records into ballot submissions
+            List<BallotSubmission> submissions =
+                BallotValidator.ProcessSubmissions(
+                    submissionRecords,
+                    voterIdColumnInput.SelectedIndex,
+                    electionSelectionColumnInput.SelectedIndex);
+
+            // Validate submitted ballots
+            List<BallotValidationResult> results =
+                BallotValidator.ValidateBallots(submissions, officialIds);
+
+            // Temporary validation summary
+            int validCount = results.Count(result => result.IsValid);
+            int flaggedCount = results.Count - validCount;
+
+            MessageBox.Show(
+                this,
+                $"Authorized voter IDs: {officialIds.AuthorizedIds.Count}\n" +
+                $"Total submissions: {results.Count}\n" +
+                $"Validated ballots: {validCount}\n" +
+                $"Flagged ballots: {flaggedCount}",
+                "Validation Complete",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
+        }
+        catch (Exception ex) when (
+            ex is IOException ||
+            ex is UnauthorizedAccessException ||
+            ex is InvalidDataException ||
+            ex is CsvHelper.CsvFormatException ||
+            ex is ArgumentException)
+        {
+            MessageBox.Show(
+                this,
+                ex.Message,
+                "Validation Error",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
+        }
+    }
+
+    // Clear results when the eligible voter count changes
+    private void EligibleVoterCountChanged(object? sender, EventArgs e)
+    {
+        ClearElectionResults();
+    }
+
+    // Clear previous election results and disable report exports
+    private void ClearElectionResults()
+    {
+        eligibleVotersResultLabel.Text = "—";
+        authorizedIdsResultLabel.Text = "—";
+        totalSubmissionsResultLabel.Text = "—";
+        validatedBallotsResultLabel.Text = "—";
+        flaggedBallotsResultLabel.Text = "—";
+        voterTurnoutResultLabel.Text = "—";
+
+        voteTotalsGrid.Rows.Clear();
+        flaggedBallotsGrid.Rows.Clear();
+        validatedIdsGrid.Rows.Clear();
+
+        electionResultsStatusLabel.Text = "No election validated.";
+        electionResultsStatusLabel.ForeColor = SystemColors.GrayText;
+
+        exportAuditButton.Enabled = false;
+        exportSummaryButton.Enabled = false;
     }
 
     // Determine whether the election is ready for validation
@@ -266,6 +371,7 @@ public partial class MainForm : Form
             // Update the interface
             officialIdsFileInput.Text = dialog.FileName;
 
+            ClearElectionResults();
             UpdateValidationReadiness();
         }
         catch (Exception ex) when (
@@ -321,6 +427,8 @@ public partial class MainForm : Form
             submissionsFileInput.Text = dialog.FileName;
             voterIdColumnInput.Enabled = true;
             electionSelectionColumnInput.Enabled = true;
+
+            ClearElectionResults();
             UpdateValidationReadiness();
         }
         catch (Exception ex) when (

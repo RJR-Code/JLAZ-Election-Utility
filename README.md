@@ -57,8 +57,8 @@ Actual voter IDs, membership records, ballots, and election results must not be 
 - [x] Requirements, architecture, and file specifications
 - [ ] Windows Forms interface
 - [x] Voter ID generation
-- [ ] CSV import and export
-- [ ] Ballot validation and column mapping
+- [x] CSV import and export
+- [x] Ballot validation and column mapping
 - [ ] Election results and reporting
 - [ ] Application settings
 - [ ] Testing and quality assurance
