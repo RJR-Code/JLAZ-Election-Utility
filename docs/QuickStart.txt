@@ -1,0 +1,104 @@
+JLAZ ELECTION UTILITY
+Quick-Start Guide
+Version 0.1.0-alpha
+
+========================================
+GETTING STARTED
+========================================
+
+Download JLAZ.ElectionUtility.exe and double-click it to launch
+the application.
+
+The application requires a compatible 64-bit Windows computer.
+No separate installation or internet connection is required
+to operate it.
+
+========================================
+GENERATING VOTER IDS
+========================================
+
+1. Select the Generate Voter IDs tab.
+2. Enter the number of IDs to generate.
+3. Adjust the ID length, permitted characters and optional
+   positional requirements as needed.
+4. Generate the voter IDs.
+5. Export the generated IDs to a CSV file.
+6. Distribute one unique voter ID to each eligible voter privately.
+
+Retain the original generated CSV file for election validation.
+
+========================================
+VALIDATING AN ELECTION
+========================================
+
+1. Export the election submissions from Google Forms as a CSV file.
+2. Select the Validate Votes tab.
+3. Select the original voter ID CSV file.
+4. Select the election submissions CSV file.
+5. Enter the actual number of eligible voters.
+6. Assign the voter ID and election selection columns.
+7. Click Validate.
+8. Review the election results and any flagged ballots.
+
+The eligible voter count is independent of the number of
+IDs generated.
+
+Validate each election contest separately.
+
+========================================
+FLAGGED BALLOTS
+========================================
+
+Ballots may be flagged for:
+
+- Missing or unauthorized voter IDs.
+- Duplicate submissions.
+- Missing election selections.
+
+All submissions associated with a duplicate voter ID are flagged.
+
+Flagged ballots are excluded from vote totals and turnout
+calculations. Results are provisional when flagged ballots
+require review.
+
+The application does not automatically resolve election disputes.
+
+========================================
+EXPORTING RESULTS
+========================================
+
+Administrative Audit (CSV):
+
+Contains every processed ballot, its selection, validation
+status and applicable flagging reasons.
+
+For authorized election administrators only.
+
+Membership Summary (TXT):
+
+Contains election statistics, vote totals, percentages and an
+alphabetized list of validated voter IDs without associating
+individual IDs with election selections.
+
+========================================
+IMPORTANT REMINDERS
+========================================
+
+- Preserve original election files.
+- Keep voter ID assignments and administrative audits private.
+- Use the membership summary when sharing results with members.
+- Import CSV fields as text when using spreadsheet software
+  to preserve voter IDs and original ballot values.
+- Review flagged ballots before certifying results.
+- Application settings and election results are not retained
+  automatically when the application closes.
+
+========================================
+ALPHA RELEASE
+========================================
+
+This is an early functional release.
+
+Report unexpected behavior or discrepancies to the application
+developer. Independently verify election results before
+certification.
