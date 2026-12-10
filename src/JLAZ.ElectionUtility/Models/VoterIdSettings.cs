@@ -26,6 +26,7 @@ public class VoterIdSettings
     // Permitted characters
     public string AllowedLetters { get; set; } = DefaultAllowedLetters;
     public string AllowedNumbers { get; set; } = DefaultAllowedNumbers;
+    public string AllowedCharacters => AllowedLetters + AllowedNumbers;
 
     // Number of active positional rules
     public int PositionalRuleCount { get; set; } = DefaultPositionalRuleCount;

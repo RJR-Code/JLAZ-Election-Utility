@@ -175,7 +175,7 @@ public class VoterIdGeneratorTests
 
         // Act
         List<string> errors =
-            VoterIdGenerator.ValidateSettings(settings);
+            VoterIdSettingsValidator.ValidateSettings(settings);
 
         // Assert
         CollectionAssert.Contains(
@@ -202,7 +202,7 @@ public class VoterIdGeneratorTests
 
         // Act
         List<string> errors =
-            VoterIdGenerator.ValidateSettings(settings);
+            VoterIdSettingsValidator.ValidateSettings(settings);
 
         // Assert
         CollectionAssert.Contains(
@@ -233,7 +233,7 @@ public class VoterIdGeneratorTests
 
         // Act
         List<string> errors =
-            VoterIdGenerator.ValidateSettings(settings);
+            VoterIdSettingsValidator.ValidateSettings(settings);
 
         // Assert
         CollectionAssert.Contains(errors, expectedError);
@@ -260,7 +260,7 @@ public class VoterIdGeneratorTests
 
         // Act
         List<string> errors =
-            VoterIdGenerator.ValidateSettings(settings);
+            VoterIdSettingsValidator.ValidateSettings(settings);
 
         // Assert
         CollectionAssert.Contains(errors, expectedError);
@@ -304,7 +304,7 @@ public class VoterIdGeneratorTests
 
         // Act
         List<string> errors =
-            VoterIdGenerator.ValidateSettings(settings);
+            VoterIdSettingsValidator.ValidateSettings(settings);
 
         // Assert
         CollectionAssert.Contains(errors, expectedError);
