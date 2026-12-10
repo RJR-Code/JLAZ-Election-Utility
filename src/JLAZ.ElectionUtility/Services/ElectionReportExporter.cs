@@ -1,6 +1,4 @@
 using JLAZ.ElectionUtility.Models;
-using System.IO;
-using System.Text;
 using System.Globalization;
 
 namespace JLAZ.ElectionUtility.Services;
@@ -13,15 +11,8 @@ public static class ElectionReportExporter
         ElectionResult result,
         bool overwriteExisting = false)
     {
-        FileMode fileMode = overwriteExisting
-            ? FileMode.Create
-            : FileMode.CreateNew;
-
-        using FileStream stream = new FileStream(
-            filePath, fileMode, FileAccess.Write);
-
-        using StreamWriter writer = new StreamWriter(
-            stream, Encoding.UTF8);
+        using StreamWriter writer =
+        FileExportHelper.CreateWriter(filePath, overwriteExisting);
 
         writer.WriteLine("CSV Row,Voter ID,Selection,Status,Reasons");
 
@@ -46,15 +37,8 @@ public static class ElectionReportExporter
         ElectionResult result,
         bool overwriteExisting = false)
     {
-        FileMode fileMode = overwriteExisting
-            ? FileMode.Create
-            : FileMode.CreateNew;
-
-        using FileStream stream = new FileStream(
-            filePath, fileMode, FileAccess.Write);
-
-        using StreamWriter writer = new StreamWriter(
-            stream, Encoding.UTF8);
+        using StreamWriter writer =
+        FileExportHelper.CreateWriter(filePath, overwriteExisting);
 
         writer.WriteLine("JLAZ ELECTION RESULTS");
         writer.WriteLine(new string('=', 40));

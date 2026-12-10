@@ -145,76 +145,17 @@ public partial class MainForm : Form
     // Export the currently displayed voter IDs
     private void ExportIdsButton_Click(object? sender, EventArgs e)
     {
-        List<string> voterIds = generatedIdsList.Items.Cast<string>().ToList();
+        List<string> voterIds =
+            generatedIdsList.Items.Cast<string>().ToList();
 
-        // Configure the Save As dialog
-        using SaveFileDialog saveFileDialog = new SaveFileDialog();
-        saveFileDialog.Title = "Export Voter IDs";
-        saveFileDialog.Filter = "CSV files (*.csv)|*.csv";
-        saveFileDialog.FileName = "voter_ids.csv";
-        saveFileDialog.DefaultExt = "csv";
-        saveFileDialog.AddExtension = true;
-        saveFileDialog.OverwritePrompt = false;
-
-        // Stop if the user cancels
-        if (saveFileDialog.ShowDialog(this) != DialogResult.OK)
-        {
-            return;
-        }
-
-        // Check whether the selected file already exists
-        bool overwriteExisting = File.Exists(saveFileDialog.FileName);
-
-        // Require confirmation before overwriting
-        if (overwriteExisting)
-        {
-            DialogResult confirmation = MessageBox.Show(
-                this,
-                "This file already exists. Do you want to replace it?",
-                "Confirm Overwrite",
-                MessageBoxButtons.YesNo,
-                MessageBoxIcon.Warning,
-                MessageBoxDefaultButton.Button2);
-
-            if (confirmation != DialogResult.Yes)
-            {
-                return;
-            }
-        }
-
-        try
-        {
-            // Export the voter IDs
-            VoterIdExporter.ExportCsv(
-                saveFileDialog.FileName,
-                voterIds,
-                overwriteExisting);
-
-            MessageBox.Show(
-                this,
-                "Voter IDs exported successfully.",
-                "Export Complete",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information);
-        }
-        catch (IOException ex)
-        {
-            MessageBox.Show(
-                this,
-                ex.Message,
-                "File Error",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Error);
-        }
-        catch (UnauthorizedAccessException ex)
-        {
-            MessageBox.Show(
-                this,
-                ex.Message,
-                "Access Denied",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Error);
-        }
+        ExportFile(
+            "Export Voter IDs",
+            "CSV files (*.csv)|*.csv",
+            "voter_ids.csv",
+            "csv",
+            "Voter IDs exported successfully.",
+            (path, overwrite) =>
+                VoterIdExporter.ExportCsv(path, voterIds, overwrite));
     }
 
     // Update validation readiness when column assignments change
@@ -367,7 +308,7 @@ public partial class MainForm : Form
             ElectionReportExporter.ExportSummaryTxt);
     }
 
-    // Handle report file selection, overwrite protection, and export
+    // Export the selected election report
     private void ExportElectionReport(
         string title,
         string filter,
@@ -375,22 +316,43 @@ public partial class MainForm : Form
         string extension,
         Action<string, ElectionResult, bool> exportMethod)
     {
-        if (currentElectionResult == null)
+        ElectionResult? result = currentElectionResult;
+
+        if (result == null)
         {
             return;
         }
 
-        // Configure the Save As dialog
-        using SaveFileDialog dialog = new SaveFileDialog();
+        ExportFile(
+            title,
+            filter,
+            fileName,
+            extension,
+            "Election report exported successfully.",
+            (path, overwrite) => exportMethod(path, result, overwrite),
+            protectElectionInputs: true);
+    }
 
-        dialog.Title = title;
-        dialog.Filter = filter;
-        dialog.FileName = fileName;
-        dialog.DefaultExt = extension;
-        dialog.AddExtension = true;
-        dialog.OverwritePrompt = false;
+    // Handle shared file export operations
+    private void ExportFile(
+        string title,
+        string filter,
+        string fileName,
+        string extension,
+        string successMessage,
+        Action<string, bool> exportMethod,
+        bool protectElectionInputs = false)
+    {
+        using SaveFileDialog dialog = new SaveFileDialog
+        {
+            Title = title,
+            Filter = filter,
+            FileName = fileName,
+            DefaultExt = extension,
+            AddExtension = true,
+            OverwritePrompt = false
+        };
 
-        // Stop if the user cancels
         if (dialog.ShowDialog(this) != DialogResult.OK)
         {
             return;
@@ -398,17 +360,18 @@ public partial class MainForm : Form
 
         try
         {
-            // Protect original election input files
             string exportPath = Path.GetFullPath(dialog.FileName);
 
-            if (string.Equals(
+            // Protect original election input files
+            if (protectElectionInputs &&
+                (string.Equals(
                     exportPath,
                     Path.GetFullPath(officialIdsFileInput.Text),
                     StringComparison.OrdinalIgnoreCase) ||
                 string.Equals(
                     exportPath,
                     Path.GetFullPath(submissionsFileInput.Text),
-                    StringComparison.OrdinalIgnoreCase))
+                    StringComparison.OrdinalIgnoreCase)))
             {
                 MessageBox.Show(
                     this,
@@ -420,34 +383,25 @@ public partial class MainForm : Form
                 return;
             }
 
-            // Require confirmation before overwriting an existing file
             bool overwriteExisting = File.Exists(exportPath);
 
-            if (overwriteExisting)
-            {
-                DialogResult confirmation = MessageBox.Show(
+            if (overwriteExisting &&
+                MessageBox.Show(
                     this,
                     "This file already exists. Do you want to replace it?",
                     "Confirm Overwrite",
                     MessageBoxButtons.YesNo,
                     MessageBoxIcon.Warning,
-                    MessageBoxDefaultButton.Button2);
-
-                if (confirmation != DialogResult.Yes)
-                {
-                    return;
-                }
+                    MessageBoxDefaultButton.Button2) != DialogResult.Yes)
+            {
+                return;
             }
 
-            // Export the selected report
-            exportMethod(
-                exportPath,
-                currentElectionResult,
-                overwriteExisting);
+            exportMethod(exportPath, overwriteExisting);
 
             MessageBox.Show(
                 this,
-                "Election report exported successfully.",
+                successMessage,
                 "Export Complete",
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Information);
@@ -506,24 +460,36 @@ public partial class MainForm : Form
             voterIdColumnInput.SelectedIndex != electionSelectionColumnInput.SelectedIndex;
     }
 
+    // Display a CSV file selection dialog
+    private string? SelectCsvFile(string title)
+    {
+        using OpenFileDialog dialog = new OpenFileDialog
+        {
+            Title = title,
+            Filter = "CSV files (*.csv)|*.csv",
+            CheckFileExists = true
+        };
+
+        return dialog.ShowDialog(this) == DialogResult.OK
+            ? dialog.FileName
+            : null;
+    }
+
     // Select the official voter ID file
     private void BrowseOfficialIdsButton_Click(object? sender, EventArgs e)
     {
-        using OpenFileDialog dialog = new OpenFileDialog();
+        string? filePath = SelectCsvFile("Select Official Voter ID File");
 
-        dialog.Title = "Select Official Voter ID File";
-        dialog.Filter = "CSV files (*.csv)|*.csv";
-        dialog.CheckFileExists = true;
-
-        if (dialog.ShowDialog(this) != DialogResult.OK)
+        if (filePath == null)
         {
             return;
         }
 
         try
         {
-            // Read and validate the CSV headers
-            string[] headers = CsvImporter.ReadHeaders(dialog.FileName);
+            // Read official voter ID records and headers
+            List<CsvRecord> records =
+                CsvImporter.ReadRecords(filePath, out string[] headers);
 
             // Require a single voter ID column
             if (headers.Length != 1)
@@ -531,9 +497,6 @@ public partial class MainForm : Form
                 throw new InvalidDataException(
                     "The official voter ID file must contain exactly one column.");
             }
-
-            // Read the official voter ID records
-            List<CsvRecord> records = CsvImporter.ReadRecords(dialog.FileName);
 
             // Require at least one voter ID
             if (records.Count == 0)
@@ -543,7 +506,7 @@ public partial class MainForm : Form
             }
 
             // Update the interface
-            officialIdsFileInput.Text = dialog.FileName;
+            officialIdsFileInput.Text = filePath;
 
             ClearElectionResults();
             UpdateValidationReadiness();
@@ -566,13 +529,9 @@ public partial class MainForm : Form
     // Select the election submissions file
     private void BrowseSubmissionsButton_Click(object? sender, EventArgs e)
     {
-        using OpenFileDialog dialog = new OpenFileDialog();
+        string? filePath = SelectCsvFile("Select Election Submissions File");
 
-        dialog.Title = "Select Election Submissions File";
-        dialog.Filter = "CSV files (*.csv)|*.csv";
-        dialog.CheckFileExists = true;
-
-        if (dialog.ShowDialog(this) != DialogResult.OK)
+        if (filePath == null)
         {
             return;
         }
@@ -580,7 +539,7 @@ public partial class MainForm : Form
         try
         {
             // Read and validate the CSV headers
-            string[] headers = CsvImporter.ReadHeaders(dialog.FileName);
+            string[] headers = CsvImporter.ReadHeaders(filePath);
 
             // Require enough columns for both assignments
             if (headers.Length < 2)
@@ -598,7 +557,7 @@ public partial class MainForm : Form
             electionSelectionColumnInput.Items.AddRange(headers);
 
             // Update the interface
-            submissionsFileInput.Text = dialog.FileName;
+            submissionsFileInput.Text = filePath;
             voterIdColumnInput.Enabled = true;
             electionSelectionColumnInput.Enabled = true;
 
