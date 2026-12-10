@@ -12,15 +12,20 @@ public class VoterIdGenerator
         List<string> errors = new List<string>();
 
         // Validate ID count
-        if (settings.IdCount < 1 || settings.IdCount > 10000)
+        if (settings.IdCount < VoterIdSettings.MinIdCount ||
+            settings.IdCount > VoterIdSettings.MaxIdCount)
         {
-            errors.Add("The number of IDs must be between 1 and 10,000.");
+            errors.Add(FormattableString.Invariant(
+                $"The number of IDs must be between {VoterIdSettings.MinIdCount:N0} and {VoterIdSettings.MaxIdCount:N0}."));
         }
 
         // Validate ID length
-        if (settings.IdLength < 3 || settings.IdLength > 64)
+        if (settings.IdLength < VoterIdSettings.MinIdLength ||
+            settings.IdLength > VoterIdSettings.MaxIdLength)
         {
-            errors.Add("ID length must be between 3 and 64 characters.");
+            errors.Add(
+                $"ID length must be between {VoterIdSettings.MinIdLength} " +
+                $"and {VoterIdSettings.MaxIdLength} characters.");
         }
 
         // Validate allowed letters
@@ -65,9 +70,13 @@ public class VoterIdGenerator
         }
 
         // Validate the number of positional rules
-        if (settings.PositionalRuleCount < 0 || settings.PositionalRuleCount > 2)
+        if (settings.PositionalRuleCount < VoterIdSettings.MinPositionalRuleCount ||
+            settings.PositionalRuleCount > VoterIdSettings.MaxPositionalRuleCount)
         {
-            errors.Add("The number of positional rules must be between 0 and 2.");
+            errors.Add(
+                $"The number of positional rules must be between " +
+                $"{VoterIdSettings.MinPositionalRuleCount} and " +
+                $"{VoterIdSettings.MaxPositionalRuleCount}.");
         }
 
         // Combine the permitted letters and numbers

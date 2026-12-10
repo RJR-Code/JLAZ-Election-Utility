@@ -1,4 +1,6 @@
-﻿namespace JLAZ.ElectionUtility.Forms;
+﻿using JLAZ.ElectionUtility.Models;
+
+namespace JLAZ.ElectionUtility.Forms;
 
 partial class MainForm
 {
@@ -117,9 +119,9 @@ partial class MainForm
 
         // Number of IDs input control
         idCountInput = new NumericUpDown();
-        idCountInput.Minimum = 1;
-        idCountInput.Maximum = 10000;
-        idCountInput.Value = 60;
+        idCountInput.Minimum = VoterIdSettings.MinIdCount;
+        idCountInput.Maximum = VoterIdSettings.MaxIdCount;
+        idCountInput.Value = VoterIdSettings.DefaultIdCount;
         idCountInput.Width = 75;
 
         Label idLengthLabel = new Label();
@@ -129,9 +131,9 @@ partial class MainForm
 
         // ID length input control
         idLengthInput = new NumericUpDown();
-        idLengthInput.Minimum = 3;
-        idLengthInput.Maximum = 64;
-        idLengthInput.Value = 16;
+        idLengthInput.Minimum = VoterIdSettings.MinIdLength;
+        idLengthInput.Maximum = VoterIdSettings.MaxIdLength;
+        idLengthInput.Value = VoterIdSettings.DefaultIdLength;
         idLengthInput.Width = 75;
 
         voterIdSettingsLayout.Controls.Add(idCountLabel, 0, 0);
@@ -145,7 +147,7 @@ partial class MainForm
 
         // Allowed letters input control
         allowedLettersInput = new TextBox();
-        allowedLettersInput.Text = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        allowedLettersInput.Text = VoterIdSettings.DefaultAllowedLetters;
         allowedLettersInput.CharacterCasing = CharacterCasing.Upper;
         allowedLettersInput.Dock = DockStyle.Fill;
 
@@ -156,7 +158,7 @@ partial class MainForm
 
         // Allowed numbers input control
         allowedNumbersInput = new TextBox();
-        allowedNumbersInput.Text = "0123456789";
+        allowedNumbersInput.Text = VoterIdSettings.DefaultAllowedNumbers;
         allowedNumbersInput.Dock = DockStyle.Fill;
 
         voterIdSettingsLayout.Controls.Add(allowedLettersLabel, 0, 2);
@@ -181,7 +183,7 @@ partial class MainForm
         positionalRuleCountInput.DropDownStyle = ComboBoxStyle.DropDownList;
         positionalRuleCountInput.Items.AddRange(
             new string[] { "None", "One rule", "Two rules" });
-        positionalRuleCountInput.SelectedIndex = 0;
+        positionalRuleCountInput.SelectedIndex = VoterIdSettings.DefaultPositionalRuleCount;
         positionalRuleCountInput.Dock = DockStyle.Fill;
 
 
@@ -201,7 +203,7 @@ partial class MainForm
         rule1PositionInput = new NumericUpDown();
         rule1PositionInput.Minimum = 1;
         rule1PositionInput.Maximum = idLengthInput.Value;
-        rule1PositionInput.Value = 1;
+        rule1PositionInput.Value = VoterIdSettings.DefaultRule1Position;
         rule1PositionInput.Width = 50;
 
         // Rule 1 character
@@ -233,7 +235,7 @@ partial class MainForm
         rule2PositionInput = new NumericUpDown();
         rule2PositionInput.Minimum = 1;
         rule2PositionInput.Maximum = idLengthInput.Value;
-        rule2PositionInput.Value = 2;
+        rule2PositionInput.Value = VoterIdSettings.DefaultRule2Position;
         rule2PositionInput.Width = 50;
 
         // Rule 2 character input
@@ -642,11 +644,11 @@ partial class MainForm
         flaggedBallotsGrid.Columns["reason"]!.FillWeight = 35;
 
         // Allow lengthy ballot details to remain fully visible
-flaggedBallotsGrid.DefaultCellStyle.WrapMode =
-    DataGridViewTriState.True;
+        flaggedBallotsGrid.DefaultCellStyle.WrapMode =
+            DataGridViewTriState.True;
 
-flaggedBallotsGrid.AutoSizeRowsMode =
-    DataGridViewAutoSizeRowsMode.AllCells;
+        flaggedBallotsGrid.AutoSizeRowsMode =
+            DataGridViewAutoSizeRowsMode.AllCells;
 
         // Define validated voter ID column
         validatedIdsGrid.Columns.Add("voterId", "Validated Voter ID");
