@@ -24,7 +24,7 @@ public static class BallotValidator
 
             string voterId = record.Fields[0].Trim();
 
-            if (string.IsNullOrWhiteSpace(voterId))
+            if (voterId.Length == 0)
             {
                 continue;
             }
@@ -38,23 +38,16 @@ public static class BallotValidator
             sourceRows.Add(record.SourceRowNumber);
         }
 
-        // Establish authorized IDs and identify duplicates
-        foreach (KeyValuePair<string, List<long>> entry in idRows)
-        {
-            result.AuthorizedIds.Add(entry.Key);
+        // Identify duplicate official voter IDs
+        var duplicates = idRows
+            .Where(entry => entry.Value.Count > 1)
+            .ToList();
 
-            if (entry.Value.Count > 1)
-            {
-                result.DuplicateIds.Add(entry.Key, entry.Value);
-            }
-        }
-
-        // Reject duplicate official voter IDs
-        if (result.HasDuplicates)
+        if (duplicates.Count > 0)
         {
             string duplicateDetails = string.Join(
                 Environment.NewLine,
-                result.DuplicateIds.Select(entry =>
+                duplicates.Select(entry =>
                     $"{entry.Key} - Rows {string.Join(", ", entry.Value)}"));
 
             throw new InvalidDataException(
@@ -64,6 +57,8 @@ public static class BallotValidator
                 Environment.NewLine + Environment.NewLine +
                 "Please correct the official voter ID file before proceeding.");
         }
+
+        result.AuthorizedIds.UnionWith(idRows.Keys);
 
         // Require at least one authorized voter ID
         if (result.AuthorizedIds.Count == 0)
@@ -125,10 +120,10 @@ public static class BallotValidator
 
         foreach (BallotSubmission submission in submissions)
         {
-            string voterId = submission.VoterId.Trim();
+            string voterId = submission.NormalizedVoterId;
 
             // Missing IDs are handled separately during validation
-            if (string.IsNullOrWhiteSpace(voterId))
+            if (voterId.Length == 0)
             {
                 continue;
             }
@@ -142,52 +137,51 @@ public static class BallotValidator
         return duplicateIds;
     }
 
-    // Validate all submitted ballots and record applicable flagging reasons
+    // Validate all submitted ballots
     public static List<BallotValidationResult> ValidateBallots(
         IReadOnlyList<BallotSubmission> submissions,
         OfficialVoterIdResult officialIds)
     {
-        List<BallotValidationResult> results =
-            new List<BallotValidationResult>();
-
         HashSet<string> duplicateIds =
             FindDuplicateSubmissionIds(submissions);
 
-        foreach (BallotSubmission submission in submissions)
-        {
-            BallotValidationResult result = new BallotValidationResult
-            {
-                Ballot = submission
-            };
-
-            string voterId = submission.VoterId.Trim();
-
-            // Check for a missing or unauthorized voter ID
-            if (string.IsNullOrWhiteSpace(voterId))
-            {
-                result.FlaggingReasons.Add("Missing voter ID");
-            }
-            else if (!officialIds.AuthorizedIds.Contains(voterId))
-            {
-                result.FlaggingReasons.Add("Unauthorized voter ID");
-            }
-
-            // Check for duplicate submissions
-            if (duplicateIds.Contains(voterId))
-            {
-                result.FlaggingReasons.Add("Duplicate voter ID");
-            }
-
-            // Check for a missing election selection
-            if (string.IsNullOrWhiteSpace(submission.ElectionSelection))
-            {
-                result.FlaggingReasons.Add("Missing election selection");
-            }
-
-            results.Add(result);
-        }
-
-        return results;
+        return submissions.Select(submission =>
+            ValidateBallot(submission, officialIds, duplicateIds))
+            .ToList();
     }
 
+    // Validate an individual ballot
+    private static BallotValidationResult ValidateBallot(
+        BallotSubmission submission,
+        OfficialVoterIdResult officialIds,
+        HashSet<string> duplicateIds)
+    {
+        BallotValidationResult result = new BallotValidationResult
+        {
+            Ballot = submission
+        };
+
+        string voterId = submission.NormalizedVoterId;
+
+        if (voterId.Length == 0)
+        {
+            result.FlaggingReasons.Add("Missing voter ID");
+        }
+        else if (!officialIds.AuthorizedIds.Contains(voterId))
+        {
+            result.FlaggingReasons.Add("Unauthorized voter ID");
+        }
+
+        if (duplicateIds.Contains(voterId))
+        {
+            result.FlaggingReasons.Add("Duplicate voter ID");
+        }
+
+        if (string.IsNullOrWhiteSpace(submission.ElectionSelection))
+        {
+            result.FlaggingReasons.Add("Missing election selection");
+        }
+
+        return result;
+    }
 }

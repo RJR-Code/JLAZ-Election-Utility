@@ -209,7 +209,6 @@ public class BallotValidatorTests
         Assert.HasCount(2, result.AuthorizedIds);
         Assert.Contains("ABC123", result.AuthorizedIds);
         Assert.Contains("def456", result.AuthorizedIds);
-        Assert.IsFalse(result.HasDuplicates);
     }
 
     [TestMethod]

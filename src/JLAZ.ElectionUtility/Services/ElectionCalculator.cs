@@ -37,7 +37,7 @@ public static class ElectionCalculator
 
         // Collect and alphabetize validated voter IDs
         List<string> validatedVoterIds = validatedBallots
-            .Select(ballot => ballot.Ballot.VoterId.Trim())
+            .Select(ballot => ballot.Ballot.NormalizedVoterId)
             .OrderBy(voterId => voterId, StringComparer.OrdinalIgnoreCase)
             .ToList();
 

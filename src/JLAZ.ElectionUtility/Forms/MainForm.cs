@@ -231,48 +231,13 @@ public partial class MainForm : Form
 
         try
         {
-            // Import and verify official voter ID records
-            List<CsvRecord> officialRecords = CsvImporter.ReadRecords(
-                officialIdsFileInput.Text, out string[] officialHeaders);
-
-            if (officialHeaders.Length != 1)
-            {
-                throw new InvalidDataException(
-                    "The official voter ID file must contain exactly one column.");
-            }
-
-            OfficialVoterIdResult officialIds =
-                BallotValidator.ProcessOfficialIds(officialRecords);
-
-            // Import election submission records
-            List<CsvRecord> submissionRecords = CsvImporter.ReadRecords(
-                submissionsFileInput.Text, out string[] submissionHeaders);
-
-            // Verify column headers have not changed since assignment
-            if (!voterIdColumnInput.Items.Cast<string>()
-                .SequenceEqual(submissionHeaders, StringComparer.Ordinal))
-            {
-                throw new InvalidDataException(
-                    "The election submission column headers have changed. " +
-                    "Please select the file again and reassign the columns.");
-            }
-
-            // Convert CSV records into ballot submissions
-            List<BallotSubmission> submissions =
-                BallotValidator.ProcessSubmissions(
-                    submissionRecords,
-                    voterIdColumnInput.SelectedIndex,
-                    electionSelectionColumnInput.SelectedIndex);
-
-            // Validate submitted ballots
-            List<BallotValidationResult> results =
-                BallotValidator.ValidateBallots(submissions, officialIds);
-
-            // Calculate and display election results
-            currentElectionResult = ElectionCalculator.CalculateResults(
-                results,
-                (int)eligibleVoterCountInput.Value,
-                officialIds.AuthorizedIds.Count);
+            currentElectionResult = ElectionProcessor.ProcessElection(
+                officialIdsFileInput.Text,
+                submissionsFileInput.Text,
+                voterIdColumnInput.Items.Cast<string>(),
+                voterIdColumnInput.SelectedIndex,
+                electionSelectionColumnInput.SelectedIndex,
+                (int)eligibleVoterCountInput.Value);
 
             DisplaySummaryStatistics(currentElectionResult);
             DisplayVoteTotals(currentElectionResult);
