@@ -504,3 +504,6 @@ $RECYCLE.BIN/
 
 # Allow fictional test data
 !/tests/**/*.csv
+
+# Mutation testing output
+StrykerOutput/
