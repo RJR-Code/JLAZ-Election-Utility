@@ -32,7 +32,7 @@ partial class GenerateIdsControl
         Dock = DockStyle.Fill;
         TabStop = false;
 
-        generateIdsLayout = CreateTableLayout(2, 1);
+        generateIdsLayout = CreateTableLayout(2, 1, padding: 4);
         AddPercentColumns(generateIdsLayout, 50, 50);
 
         InitializeVoterIdSettings();
@@ -92,6 +92,7 @@ partial class GenerateIdsControl
         {
             AutoSize = true,
             MaximumSize = new Size(240, 0),
+            ForeColor = TextColor,
             Margin = new Padding(3, 10, 3, 3)
         };
         generateIdsButton = CreateActionButton("Generate Voter IDs", true);
@@ -115,9 +116,11 @@ partial class GenerateIdsControl
             Dock = DockStyle.Fill,
             Font = new Font("Consolas", 10),
             HorizontalScrollbar = true,
-            IntegralHeight = false
+            IntegralHeight = false,
+            BorderStyle = BorderStyle.FixedSingle
         };
         generatedIdsCountLabel = CreateLabel("0 IDs generated");
+        generatedIdsCountLabel.Margin = new Padding(3, 5, 3, 5);
         exportIdsButton = CreateActionButton("Export CSV");
         exportIdsButton.Dock = DockStyle.Fill;
 

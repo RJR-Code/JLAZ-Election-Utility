@@ -42,8 +42,9 @@ partial class ValidateVotesControl
         TabStop = false;
 
         validateVotesLayout = CreateTableLayout(1, 2);
-        validateVotesLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 40));
-        validateVotesLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 60));
+        AddPercentColumns(validateVotesLayout, 100);
+        validateVotesLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        validateVotesLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
         InitializeValidationSettings();
         InitializeElectionResults();
@@ -56,9 +57,12 @@ partial class ValidateVotesControl
     private void InitializeValidationSettings()
     {
         voteValidationSettingsGroup = CreateGroupBox("Election Validation Settings");
+        voteValidationSettingsGroup.AutoSize = true;
+        voteValidationSettingsGroup.AutoSizeMode = AutoSizeMode.GrowAndShrink;
         voteValidationSettingsLayout = CreateTableLayout(2, 7, DockStyle.Top, true, 4);
         voteValidationSettingsLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         voteValidationSettingsLayout.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        AddAutoSizeRows(voteValidationSettingsLayout);
 
         AddFileSelection(voteValidationSettingsLayout, 0, "Official Voter ID File (CSV):",
             out officialIdsFileInput, out browseOfficialIdsButton);
@@ -74,6 +78,7 @@ partial class ValidateVotesControl
         AddFullWidth(voteValidationSettingsLayout, eligibleVoterCountPanel, 4);
 
         TableLayoutPanel columnMappingLayout = CreateTableLayout(2, 2, autoSize: true);
+        AddAutoSizeRows(columnMappingLayout);
         columnMappingLayout.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
         columnMappingLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
 
@@ -92,7 +97,8 @@ partial class ValidateVotesControl
             control.Margin = new Padding(3, 1, 3, 1);
         }
 
-        voteValidationSettingsGroup.Controls.Add(CreateScrollPanel(voteValidationSettingsLayout));
+        // The settings row follows its preferred height instead of clipping at 40%.
+        voteValidationSettingsGroup.Controls.Add(voteValidationSettingsLayout);
     }
 
     private void InitializeElectionResults()
@@ -104,7 +110,11 @@ partial class ValidateVotesControl
         electionResultsLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         electionResultsLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 
-        electionResultsTabControl = new TabControl { Dock = DockStyle.Fill };
+        electionResultsTabControl = new TabControl
+        {
+            Dock = DockStyle.Fill,
+            Padding = new Point(9, 3)
+        };
         voteTotalsTab = new TabPage("Vote Totals");
         flaggedBallotsTab = new TabPage("Flagged Ballots");
         validatedIdsTab = new TabPage("Validated IDs");
@@ -127,6 +137,7 @@ partial class ValidateVotesControl
     private TableLayoutPanel CreateElectionSummary()
     {
         TableLayoutPanel layout = CreateTableLayout(3, 5, DockStyle.Top, true);
+        layout.BackColor = SummarySurface;
         AddPercentColumns(layout, 33.33F, 33.33F, 33.34F);
         AddAutoSizeRows(layout);
 
@@ -150,7 +161,7 @@ partial class ValidateVotesControl
         // Preserve the original heading and value order.
         for (int i = 0; i < statistics.Length; i++)
         {
-            layout.Controls.Add(new Label { Text = statistics[i].Heading },
+            layout.Controls.Add(CreateLabel(statistics[i].Heading),
                 i % layout.ColumnCount, 2 * (i / layout.ColumnCount));
         }
         for (int i = 0; i < statistics.Length; i++)
@@ -168,7 +179,13 @@ partial class ValidateVotesControl
             if (layout.GetRow(control) % 2 == 1)
             {
                 control.Text = "—";
-                control.Font = new Font(Font.FontFamily, Font.Size * 1.5F, FontStyle.Bold);
+                control.ForeColor = TextColor;
+                control.Font = new Font(Font.FontFamily, Font.Size * 1.4F,
+                    control == flaggedBallotsResultLabel ? FontStyle.Regular : FontStyle.Bold);
+            }
+            else
+            {
+                control.ForeColor = MutedText;
             }
         }
 
@@ -178,7 +195,7 @@ partial class ValidateVotesControl
             AutoSize = true,
             Anchor = AnchorStyles.None,
             Margin = new Padding(4),
-            ForeColor = SystemColors.GrayText
+            ForeColor = TextColor
         };
         AddFullWidth(layout, electionResultsStatusLabel, 4);
         return layout;
@@ -190,6 +207,8 @@ partial class ValidateVotesControl
             ("selection", "Selection", 60),
             ("votes", "Votes", 20),
             ("percentage", "Percentage", 20));
+        voteTotalsGrid.Columns["votes"]!.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+        voteTotalsGrid.Columns["percentage"]!.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
         flaggedBallotsGrid = CreateResultsGrid(
             ("csvRow", "CSV Row", 10),
             ("voterId", "Voter ID", 30),

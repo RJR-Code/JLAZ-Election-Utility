@@ -100,13 +100,15 @@ public partial class ValidateVotesControl : UserControl
         {
             electionResultsStatusLabel.Text =
                 "Provisional results — flagged ballots require review.";
-            electionResultsStatusLabel.ForeColor = Color.DarkOrange;
+            electionResultsStatusLabel.ForeColor = ControlFactory.WarningText;
+            flaggedBallotsResultLabel.ForeColor = ControlFactory.WarningText;
         }
         else
         {
             electionResultsStatusLabel.Text =
                 "Validation complete — no flagged ballots.";
-            electionResultsStatusLabel.ForeColor = Color.DarkGreen;
+            electionResultsStatusLabel.ForeColor = ControlFactory.SuccessText;
+            flaggedBallotsResultLabel.ForeColor = ControlFactory.TextColor;
         }
     }
 
@@ -224,7 +226,8 @@ public partial class ValidateVotesControl : UserControl
         validatedIdsGrid.Rows.Clear();
 
         electionResultsStatusLabel.Text = "No election validated.";
-        electionResultsStatusLabel.ForeColor = SystemColors.GrayText;
+        electionResultsStatusLabel.ForeColor = ControlFactory.MutedText;
+        flaggedBallotsResultLabel.ForeColor = ControlFactory.TextColor;
 
         exportAuditButton.Enabled = false;
         exportSummaryButton.Enabled = false;

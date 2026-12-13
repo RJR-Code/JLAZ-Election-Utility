@@ -2,6 +2,21 @@ namespace JLAZ.ElectionUtility.Forms;
 
 internal static class ControlFactory
 {
+    // Shared visual palette. Use system colors in Windows high contrast mode.
+    internal static Color Surface => SystemInformation.HighContrast
+        ? SystemColors.Control : Color.FromArgb(224, 234, 243);
+    internal static Color PanelSurface => Surface;
+    internal static Color TextColor => SystemInformation.HighContrast
+        ? SystemColors.ControlText : Color.FromArgb(30, 41, 59);
+    internal static Color MutedText => SystemInformation.HighContrast
+        ? SystemColors.ControlText : Color.FromArgb(65, 75, 85);
+    internal static Color WarningText => SystemInformation.HighContrast
+        ? SystemColors.ControlText : Color.DarkOrange;
+    internal static Color SuccessText => SystemInformation.HighContrast
+        ? SystemColors.ControlText : Color.FromArgb(22, 101, 52);
+    internal static Color SummarySurface => Surface;
+    private static readonly Color Accent = Color.FromArgb(190, 218, 241);
+
     // Shared control factories and layout operations.
     internal static TableLayoutPanel CreateTableLayout(int columns, int rows,
         DockStyle dock = DockStyle.Fill, bool autoSize = false, int padding = 0)
@@ -49,12 +64,19 @@ internal static class ControlFactory
 
     internal static Label CreateLabel(string text)
     {
-        return new Label { Text = text, AutoSize = true };
+        return new Label { Text = text, AutoSize = true, ForeColor = TextColor };
     }
 
     internal static GroupBox CreateGroupBox(string text)
     {
-        return new GroupBox { Text = text, Dock = DockStyle.Fill };
+        return new GroupBox
+        {
+            Text = text,
+            Dock = DockStyle.Fill,
+            BackColor = PanelSurface,
+            ForeColor = TextColor,
+            Margin = new Padding(4)
+        };
     }
 
     internal static Panel CreateScrollPanel(Control content)
@@ -88,17 +110,54 @@ internal static class ControlFactory
 
     internal static ComboBox CreateDropdown(bool enabled)
     {
-        return new ComboBox
+        ComboBox dropdown = new ComboBox
         {
             DropDownStyle = ComboBoxStyle.DropDownList,
+            FlatStyle = FlatStyle.Standard,
             Dock = DockStyle.Fill,
+            DrawMode = DrawMode.OwnerDrawFixed,
             Enabled = enabled
         };
+
+        void UpdateAppearance()
+        {
+            dropdown.BackColor = dropdown.Enabled ? SystemColors.Window : SystemColors.Control;
+            dropdown.ForeColor = dropdown.Enabled ? SystemColors.WindowText : SystemColors.GrayText;
+            dropdown.Invalidate();
+        }
+
+        dropdown.EnabledChanged += (_, _) => UpdateAppearance();
+        dropdown.DrawItem += (_, e) => DrawDropdownItem(dropdown, e);
+        UpdateAppearance();
+        return dropdown;
+    }
+
+    // Keep the native arrow and selection behavior, but paint a clear input surface.
+    private static void DrawDropdownItem(ComboBox dropdown, DrawItemEventArgs e)
+    {
+        bool editArea = (e.State & DrawItemState.ComboBoxEdit) != 0;
+        bool selected = dropdown.Enabled && !editArea &&
+            (e.State & DrawItemState.Selected) != 0;
+        Color background = !dropdown.Enabled ? SystemColors.Control :
+            selected ? SystemColors.Highlight : SystemColors.Window;
+        Color foreground = !dropdown.Enabled ? SystemColors.GrayText :
+            selected ? SystemColors.HighlightText : SystemColors.WindowText;
+
+        using SolidBrush brush = new SolidBrush(background);
+        e.Graphics.FillRectangle(brush, e.Bounds);
+        if (e.Index >= 0 && e.Index < dropdown.Items.Count)
+        {
+            TextRenderer.DrawText(e.Graphics,
+                dropdown.GetItemText(dropdown.Items[e.Index]), dropdown.Font,
+                e.Bounds, foreground, TextFormatFlags.Left | TextFormatFlags.VerticalCenter |
+                TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+        }
+        e.DrawFocusRectangle();
     }
 
     internal static Button CreateActionButton(string text, bool enabled = false)
     {
-        return new Button { Text = text, Height = 35, Enabled = enabled };
+        return new RoundedButton { Text = text, Height = 35, Enabled = enabled };
     }
 
     internal static Button CreateCenteredButton(string text)
@@ -113,7 +172,7 @@ internal static class ControlFactory
         out TextBox pathInput, out Button browseButton)
     {
         pathInput = new TextBox { ReadOnly = true, Dock = DockStyle.Fill };
-        browseButton = new Button { Text = "Browse...", AutoSize = true };
+        browseButton = new RoundedButton { Text = "Browse...", AutoSize = true };
         AddFullWidth(layout, CreateLabel(text), row);
         layout.Controls.Add(pathInput, 0, row + 1);
         layout.Controls.Add(browseButton, 1, row + 1);
@@ -154,6 +213,24 @@ internal static class ControlFactory
             MultiSelect = false,
             BackgroundColor = SystemColors.Window
         };
+
+        if (!SystemInformation.HighContrast)
+        {
+            grid.BorderStyle = BorderStyle.FixedSingle;
+            grid.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
+            grid.GridColor = Color.FromArgb(218, 225, 233);
+            grid.EnableHeadersVisualStyles = false;
+            grid.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(228, 235, 243);
+            grid.ColumnHeadersDefaultCellStyle.ForeColor = TextColor;
+            grid.ColumnHeadersDefaultCellStyle.SelectionBackColor = Color.FromArgb(228, 235, 243);
+            grid.ColumnHeadersDefaultCellStyle.SelectionForeColor = TextColor;
+            grid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            grid.DefaultCellStyle.BackColor = Color.White;
+            grid.DefaultCellStyle.ForeColor = TextColor;
+            grid.DefaultCellStyle.SelectionBackColor = Accent;
+            grid.DefaultCellStyle.SelectionForeColor = TextColor;
+            grid.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(241, 242, 243);
+        }
 
         foreach (var column in columns)
         {
