@@ -51,7 +51,10 @@ partial class ValidateVotesControl
 
         validateVotesLayout.Controls.Add(voteValidationSettingsGroup, 0, 0);
         validateVotesLayout.Controls.Add(voteValidationResultsGroup, 0, 1);
-        Controls.Add(validateVotesLayout);
+        validateVotesLayout.MinimumSize = new Size(900, 850);
+        Panel validateVotesScrollPanel = CreateScrollPanel(validateVotesLayout);
+        validateVotesScrollPanel.AutoScrollMinSize = validateVotesLayout.MinimumSize;
+        Controls.Add(validateVotesScrollPanel);
     }
 
     private void InitializeValidationSettings()

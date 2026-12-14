@@ -114,7 +114,7 @@ partial class GenerateIdsControl
         generatedIdsList = new ListBox
         {
             Dock = DockStyle.Fill,
-            Font = new Font("Consolas", 10),
+            Font = new Font("Consolas", 13),
             HorizontalScrollbar = true,
             IntegralHeight = false,
             BorderStyle = BorderStyle.FixedSingle

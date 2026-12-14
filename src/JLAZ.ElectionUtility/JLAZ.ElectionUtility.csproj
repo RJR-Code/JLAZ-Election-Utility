@@ -7,11 +7,13 @@
         <UseWindowsForms>true</UseWindowsForms>
         <EnableWindowsTargeting>true</EnableWindowsTargeting>
         <ImplicitUsings>enable</ImplicitUsings>
+        <ApplicationDefaultFont>Segoe UI, 12pt</ApplicationDefaultFont>
         <ApplicationIcon>Assets\AppIcon.ico</ApplicationIcon>
     </PropertyGroup>
     <ItemGroup>
-      <EmbeddedResource Include="Assets\AppIcon.ico" LogicalName="JLAZ.ElectionUtility.AppIcon.ico" />
-      <ProjectReference Include="..\JLAZ.ElectionUtility.Core\JLAZ.ElectionUtility.Core.csproj" />
+        <EmbeddedResource Include="Assets\AppIcon.ico"
+                          LogicalName="JLAZ.ElectionUtility.AppIcon.ico" />
+        <ProjectReference Include="..\JLAZ.ElectionUtility.Core\JLAZ.ElectionUtility.Core.csproj" />
     </ItemGroup>
     <PropertyGroup>
         <Version>0.1.0-alpha</Version>

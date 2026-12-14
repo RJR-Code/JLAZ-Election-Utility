@@ -25,7 +25,7 @@ partial class MainForm
 
         Controls.Add(mainTabControl);
         AutoScaleMode = AutoScaleMode.Font;
-        ClientSize = new Size(1024, 768);
+        ClientSize = new Size(1024, 960);
         MinimumSize = new Size(640, 480);
         StartPosition = FormStartPosition.CenterScreen;
         Text = "JLAZ Election Utility";
