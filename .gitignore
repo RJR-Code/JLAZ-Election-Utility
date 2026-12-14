@@ -503,7 +503,7 @@ $RECYCLE.BIN/
 *.local.json
 
 # Allow fictional test data
-!/tests/**/*.csv
+!/tests/fixtures/*.csv
 
 # Mutation testing output
 StrykerOutput/

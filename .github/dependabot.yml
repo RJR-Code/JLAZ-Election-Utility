@@ -1,0 +1,15 @@
+version: 2
+
+updates:
+  - package-ecosystem: "nuget"
+    directories:
+      - "/src/JLAZ.ElectionUtility"
+      - "/src/JLAZ.ElectionUtility.Core"
+      - "/tests/JLAZ.ElectionUtility.Tests"
+    schedule:
+      interval: "weekly"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
