@@ -1,6 +1,6 @@
 JLAZ ELECTION UTILITY
 Quick-Start Guide
-Version 0.1.0-alpha
+Version 1.0.0
 
 ========================================
 GETTING STARTED
@@ -22,10 +22,16 @@ GENERATING VOTER IDS
 3. Adjust the ID length, permitted characters and optional
    positional requirements as needed.
 4. Generate the voter IDs.
-5. Export the generated IDs to a CSV file.
+5. EXPORT AND SAVE the generated IDs to a CSV file.
 6. Distribute one unique voter ID to each eligible voter privately.
 
-Retain the original generated CSV file for election validation.
+CRITICAL: SAVE THE VOTER ID FILE BEFORE DISTRIBUTING ANY IDS.
+
+The original voter ID list is required to validate the election.
+The application cannot recover lost voter IDs. Generating a new
+list will not recreate the previously distributed IDs.
+
+Keep the original file and its backup secure.
 
 ========================================
 VALIDATING AN ELECTION
@@ -94,10 +100,8 @@ IMPORTANT REMINDERS
   automatically when the application closes.
 
 ========================================
-ALPHA RELEASE
+SUPPORT
 ========================================
-
-This is an early functional release.
 
 Report unexpected behavior or discrepancies to the application
 developer. Independently verify election results before

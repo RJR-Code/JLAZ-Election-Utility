@@ -2,9 +2,11 @@
 
 A standalone Windows desktop application designed to assist with the administration of Justice League Arizona (JLAZ) elections.
 
-## Project Status
+## Download
 
-Feature-complete alpha; testing and release preparation underway.
+Download the application from the [latest release](https://github.com/RJR-Code/JLAZ-Election-Utility/releases/latest).
+
+The standalone Windows x64 executable does not require a separate .NET installation.
 
 ## Features
 
@@ -16,6 +18,18 @@ Feature-complete alpha; testing and release preparation underway.
 - Election results tabulation.
 - Election audit reporting.
 - Offline operation.
+
+## Screenshots
+
+Screenshots use demonstration election data.
+
+### Generate Voter IDs
+
+![Voter ID generation interface](docs/screenshots/generate-voter-ids.png)
+
+### Validate Votes
+
+![Election validation interface](docs/screenshots/validate-votes.png)
 
 ## Technologies
 
@@ -39,6 +53,12 @@ To run the application:
 dotnet run --project src/JLAZ.ElectionUtility
 ```
 
+To run the automated regression tests:
+
+```powershell
+dotnet test
+```
+
 ## Privacy and Security
 
 The application is designed to operate locally without requiring an internet connection.
@@ -50,8 +70,9 @@ Actual voter IDs, membership records, ballots, and election results must not be 
 - [Software Requirements](docs/Requirements.md)
 - [Application Architecture](docs/Architecture.md)
 - [File Specifications](docs/FileSpecifications.md)
+- [QuickStart Guide](docs/QuickStart.txt)
 
-## Development Roadmap
+## Version 1.0 Development Milestones
 
 - [x] Project initialization and repository setup
 - [x] Requirements, architecture, and file specifications
