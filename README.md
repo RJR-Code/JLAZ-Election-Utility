@@ -71,6 +71,7 @@ Actual voter IDs, membership records, ballots, and election results must not be 
 - [Application Architecture](docs/Architecture.md)
 - [File Specifications](docs/FileSpecifications.md)
 - [QuickStart Guide](docs/QuickStart.txt)
+- [Third-Party Notices](docs/ThirdPartyNotices.txt)
 
 ## Version 1.0 Development Milestones
 
